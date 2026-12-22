@@ -227,8 +227,8 @@
     .glass.play .yt .tri, .glass:active .yt .tri { transform: translateX(1.6px) scale(1.08); }
     .glass.play .tg, .glass:active .tg { transform: scale(1.08); }
     .glass.play .tg .plane, .glass:active .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
-    .pill.play .mp, .pill:active .mp { transform: scale(1.12); }
-    .pill.play img, .pill:active img { transform: translateX(2px) scale(1.08); }   /* звезда тянется вправо, как треугольник YouTube */
+    .pill.play .mp, .pill:active .mp { transform: rotate(-10deg) scale(1.1); }      /* квадратик наклоняется, как Instagram */
+    .pill.play img, .pill:active img { transform: rotate(22deg) scale(1.2); }       /* звезда внутри раскрывается навстречу */
     @media (hover: hover) and (pointer: fine) {
       .glass:hover .ig { transform: rotate(-10deg) scale(1.1); }
       .glass:hover .ig .lens { transform: scale(.72); }
@@ -236,8 +236,8 @@
       .glass:hover .yt .tri { transform: translateX(1.6px) scale(1.08); }
       .glass:hover .tg { transform: scale(1.08); }
       .glass:hover .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
-      .pill:hover .mp { transform: scale(1.12); }
-      .pill:hover img { transform: translateX(2px) scale(1.08); }
+      .pill:hover .mp { transform: rotate(-10deg) scale(1.1); }
+      .pill:hover img { transform: rotate(22deg) scale(1.2); }
     }
     a.glass:active { transform: scale(.96); }
     @media (prefers-reduced-motion: reduce) {
@@ -272,15 +272,15 @@
       color: transparent;
     }
     .hero h1 {
-      background-image: linear-gradient(#fff 45%, #cfcdc8 95%);   /* светлее, чтобы читалось на видео */
+      background-image: linear-gradient(#fff 60%, #e4e2dd 100%);   /* светлее, чтобы читалось на видео */
       font-weight: 500;
-      font-size: clamp(38px, 4.9vw, 70px);
-      line-height: 1.06;
+      font-size: clamp(38px, 5.2vw, 76px);
+      line-height: 1.03;
       letter-spacing: -0.035em;
       padding-bottom: .12em;         /* чтобы не обрезались хвосты букв */
       text-wrap: balance;
     }
-    .hero h1 span { display: block; }   /* мысль делится на две строки: «От идеи» / «до международного бренда» */
+    .hero h1 span { display: block; }   /* три строки ромбом: короткая, длинная, короткая */
     @media (max-width: 600px) { .hero h1 { font-size: min(9.2vw, 44px); line-height: 1.1; } }
     /* Мазок маркером под заголовком: отдельная полоса, проявляется слева направо */
     .stroke {
@@ -540,14 +540,13 @@
     .shop span { opacity: .6; font-size: 14px; }
 
     /* ===== Живые цифры из магазина ===== */
-    .mystore { padding: 0 20px; margin-top: clamp(64px, 8vw, 104px); text-align: center; }   /* чьи это цифры */
-    .mystore__title { font-weight: 500; font-size: clamp(27px, 3.6vw, 46px); line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
-    .mystore__text { margin-top: 12px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; color: rgba(245, 245, 244, .72); text-wrap: balance; }
+    .stats__note a { color: rgba(255, 255, 255, .85); padding: 10px 0 3px; border-bottom: 1px solid rgba(255, 255, 255, .3); transition: color .2s, border-color .2s; }
+    .stats__note a:hover { color: #fff; border-color: #fff; }
     .stats {                        /* два крупных блока рядом: заказы и страны */
       display: flex;
       justify-content: center;
       gap: clamp(24px, 9vw, 120px);
-      margin-top: clamp(32px, 4vw, 52px);
+      margin-top: clamp(56px, 7vw, 88px);
     }
     .stat {                         /* большая живая иконка сверху, под ней цифра и подпись */
       display: flex;
@@ -839,7 +838,7 @@
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
       <video class="logo" src="logo.mp4" autoplay muted loop playsinline aria-label="IZOTOVVO"></video>
-      <h1><span>От идеи</span> <span>до&nbsp;международного бренда</span></h1>
+      <h1><span>От идеи</span> <span>до&nbsp;международного</span> <span>бренда</span></h1>
 
       <nav class="socials" aria-label="Соцсети">
         <a class="glass" href="https://t.me/izotovvo" target="_blank" rel="noopener" aria-label="Telegram">
@@ -889,10 +888,6 @@
   <!-- ================= ЖИВЫЕ ЦИФРЫ ================= -->
   <section>
   <!-- Цифры берутся из stats.json, который раз в час обновляется из Shopify -->
-  <div class="mystore">
-    <h2 class="mystore__title">Мой магазин MotionPulse</h2>
-    <p class="mystore__text">Эффекты для видео, которые заказывают по&nbsp;всему миру</p>
-  </div>
   <div class="stats" id="stats">
     <div class="stat">
       <video class="stat__icon stat__video" src="orders.mp4" poster="orders-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
@@ -909,7 +904,7 @@
       </div>
     </div>
   </div>
-  <div class="stats__note"><span class="live-dot"></span>живые данные магазина</div>
+  <div class="stats__note"><span class="live-dot"></span><span>данные магазина <a href="https://themotionpulse.com" target="_blank" rel="noopener">MotionPulse</a></span></div>
   </section>
 
   <div class="backdrop" aria-hidden="true">Anton Izotov</div>
