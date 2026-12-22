@@ -218,7 +218,7 @@
 
     /* Анимации иконок при наведении. На телефоне проигрываются один раз при открытии и при нажатии */
     .glass svg, .glass svg * { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
-    .pill img { transition: transform .9s cubic-bezier(.3, 1.45, .5, 1); }   /* оборот с лёгким перелётом */
+    .mp, .pill img { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
     .glass svg { overflow: visible; }
     .glass svg * { transform-box: fill-box; transform-origin: center; }
     .glass.play .ig, .glass:active .ig { transform: rotate(-10deg) scale(1.1); }
@@ -227,7 +227,8 @@
     .glass.play .yt .tri, .glass:active .yt .tri { transform: translateX(1.6px) scale(1.08); }
     .glass.play .tg, .glass:active .tg { transform: scale(1.08); }
     .glass.play .tg .plane, .glass:active .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
-    .pill.play img, .pill:active img { transform: rotate(360deg) scale(1.14); }
+    .pill.play .mp, .pill:active .mp { transform: scale(1.12); }
+    .pill.play img, .pill:active img { transform: translateX(2px) scale(1.08); }   /* звезда тянется вправо, как треугольник YouTube */
     @media (hover: hover) and (pointer: fine) {
       .glass:hover .ig { transform: rotate(-10deg) scale(1.1); }
       .glass:hover .ig .lens { transform: scale(.72); }
@@ -235,11 +236,12 @@
       .glass:hover .yt .tri { transform: translateX(1.6px) scale(1.08); }
       .glass:hover .tg { transform: scale(1.08); }
       .glass:hover .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
-      .pill:hover img { transform: rotate(360deg) scale(1.14); }
+      .pill:hover .mp { transform: scale(1.12); }
+      .pill:hover img { transform: translateX(2px) scale(1.08); }
     }
     a.glass:active { transform: scale(.96); }
     @media (prefers-reduced-motion: reduce) {
-      .glass svg, .glass svg *, .pill img { transform: none !important; animation: none !important; }
+      .glass svg, .glass svg *, .mp, .pill img { transform: none !important; animation: none !important; }
     }
 
     /* ================= HERO ================= */
@@ -373,7 +375,7 @@
     }
     .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 8px; font-weight: 500; }
     .pill img { display: block; width: 100%; height: 100%; }
-    .mp {                            /* тёмный квадратик стоит на месте, крутится только звезда */
+    .mp {                            /* тёмный квадратик под звездой */
       flex: none;
       width: 28px;
       height: 28px;
@@ -538,11 +540,14 @@
     .shop span { opacity: .6; font-size: 14px; }
 
     /* ===== Живые цифры из магазина ===== */
+    .mystore { padding: 0 20px; margin-top: clamp(64px, 8vw, 104px); text-align: center; }   /* чьи это цифры */
+    .mystore__title { font-weight: 500; font-size: clamp(27px, 3.6vw, 46px); line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
+    .mystore__text { margin-top: 12px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; color: rgba(245, 245, 244, .72); text-wrap: balance; }
     .stats {                        /* два крупных блока рядом: заказы и страны */
       display: flex;
       justify-content: center;
       gap: clamp(24px, 9vw, 120px);
-      margin-top: clamp(56px, 7vw, 88px);
+      margin-top: clamp(32px, 4vw, 52px);
     }
     .stat {                         /* большая живая иконка сверху, под ней цифра и подпись */
       display: flex;
@@ -884,6 +889,10 @@
   <!-- ================= ЖИВЫЕ ЦИФРЫ ================= -->
   <section>
   <!-- Цифры берутся из stats.json, который раз в час обновляется из Shopify -->
+  <div class="mystore">
+    <h2 class="mystore__title">Мой магазин MotionPulse</h2>
+    <p class="mystore__text">Эффекты для видео, которые заказывают по&nbsp;всему миру</p>
+  </div>
   <div class="stats" id="stats">
     <div class="stat">
       <video class="stat__icon stat__video" src="orders.mp4" poster="orders-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
