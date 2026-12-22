@@ -678,9 +678,52 @@
     .follow__btn:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 0 44px 0 rgba(255,154,60,.65); }
     .follow__btn svg { width: 20px; height: 20px; }
 
+    /* Крупное имя-подложка в конце страницы */
+    .backdrop {
+      padding: clamp(72px, 9vw, 130px) 12px 0;
+      text-align: center;
+      font-weight: 500;
+      font-size: min(14.6vw, 210px);
+      line-height: 1.15;
+      letter-spacing: -0.055em;
+      white-space: nowrap;
+      color: rgba(245, 245, 244, .11);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Свой курсор: только там, где есть мышка */
+    .cursor { display: none; }
+    .has-cursor, .has-cursor * { cursor: none !important; }
+    .has-cursor .cursor {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 300;
+      width: 22px;
+      height: 22px;
+      margin: -2px 0 0 -2px;         /* остриё стрелки точно в точке нажатия */
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .has-cursor .cursor.on { opacity: 1; }
+    .cursor svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      fill: #fff;
+      filter: drop-shadow(0 1px 3px rgba(0,0,0,.6));
+      transform-origin: 10% 10%;
+      transition: transform .25s cubic-bezier(.2,.8,.2,1);
+    }
+    .cursor.over svg { transform: scale(1.35) rotate(-8deg); }   /* над кнопкой */
+    .cursor.down svg { transform: scale(.85); }                  /* нажатие */
+
     /* Подпись внизу страницы */
     .copyright {
-      padding: clamp(56px, 7vw, 88px) 16px calc(28px + env(safe-area-inset-bottom));
+      padding: clamp(14px, 2vw, 28px) 16px calc(32px + env(safe-area-inset-bottom));
       text-align: center;
       font-size: 14px;
       color: rgba(255, 255, 255, .5);
@@ -800,7 +843,10 @@
   <div class="stats__note"><span class="live-dot"></span>живые данные магазина</div>
   </section>
 
-  <footer class="copyright">© 2026 Anton Izotov</footer>
+  <div class="backdrop" aria-hidden="true">Антон Изотов</div>
+  <footer class="copyright">© 2026 · antonizotov.com</footer>
+
+  <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path stroke="#0b0b0b" stroke-width="1.600" stroke-linejoin="round" d="M3 3 20 10l-7.200 2.800L10 20z"/></svg></div>
 
   <script>
     /* ======================= НАСТРОЙКИ ======================= */
@@ -921,6 +967,22 @@
         .then(finish)
         .catch(() => {});
     }
+
+    /* ======================= КУРСОР ======================= */
+    (function () {
+      if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;   // на телефоне не нужен
+      const c = document.getElementById("cursor"), root = document.documentElement;
+      addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        root.classList.add("has-cursor");
+        c.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        c.classList.add("on");
+        c.classList.toggle("over", !!e.target.closest?.("a, button"));
+      }, { passive: true });
+      addEventListener("pointerdown", () => c.classList.add("down"));
+      addEventListener("pointerup", () => c.classList.remove("down"));
+      root.addEventListener("mouseleave", () => c.classList.remove("on"));
+    })();
 
     /* ======================= СЕКРЕТНЫЙ ПРОЕКТ ======================= */
     (function () {
