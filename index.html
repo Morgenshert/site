@@ -502,8 +502,10 @@
     }
     .secret__item svg { flex: none; width: 17px; height: 17px; opacity: .7; }
     @media (max-width: 600px) {
-      .building { width: 100%; font-size: 17px; }
-      .building__label { flex-basis: 100%; margin-bottom: -4px; color: rgba(245,245,244,.75); }
+      /* всё в одну строку: «Строю MotionPulse + ещё 1 проект», размер подстраивается под ширину телефона */
+      .building { width: 100%; flex-wrap: nowrap; gap: 0 min(2.2vw, 10px); font-size: min(4vw, 17px); white-space: nowrap; }
+      .building .pill { height: 42px; gap: 6px; padding: 0 min(3vw, 13px) 0 7px; }
+      .building .mp { width: 26px; height: 26px; }
       .secret { right: 0; left: 0; margin: 0 auto; width: min(330px, 100%); }
     }
     @media (prefers-reduced-motion: reduce) { .secret, .glass { transition: none; } }
