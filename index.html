@@ -31,7 +31,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;   /* на iPhone и Mac — шрифт Apple, на остальных — Inter */
       position: relative;            /* от него считается цветной фон */
       z-index: 0;
       background: var(--bg);
@@ -199,31 +199,6 @@
     }
     .skip:hover { background: rgba(0,0,0,.1); color: #111; }
 
-    /* ================= ФОН: мягкие цветные пятна света ================= */
-    .ambient {
-      position: absolute;
-      inset: 0 0 auto;
-      height: 1100px;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-      background:
-        radial-gradient(42% 46% at 92% 18%, rgba(190, 112, 14, .25), transparent),
-        radial-gradient(34% 40% at 48% 4%, rgba(150, 52, 18, .22), transparent),
-        radial-gradient(36% 44% at 14% 10%, rgba(24, 66, 104, .22), transparent),
-        radial-gradient(40% 40% at 10% 62%, rgba(104, 84, 14, .17), transparent);
-      -webkit-mask-image: linear-gradient(#000 45%, transparent);
-              mask-image: linear-gradient(#000 45%, transparent);
-    }
-
-    @media (max-width: 600px) {      /* на узком экране одно тёплое пятно за логотипом */
-      .ambient {
-        background:
-          radial-gradient(95% 34% at 50% 6%, rgba(160, 74, 20, .36), transparent),
-          radial-gradient(90% 40% at 100% 48%, rgba(120, 84, 14, .16), transparent);
-      }
-    }
-
     /* Стекло: блик сверху, тонкая светлая кромка, тень снизу */
     .glass {
       background:
@@ -242,13 +217,26 @@
     a.glass:hover { transform: translateY(-2px); filter: brightness(1.25); }
 
     /* ================= HERO ================= */
-    .hero {
-      display: grid;
-      justify-items: center;
-      padding: clamp(36px, 5vw, 64px) 16px 0;
+    .hero {                          /* первый экран: видео во весь экран, текст внизу, как титры */
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 150px 16px clamp(28px, 5vh, 56px);
       text-align: center;
     }
-    .hero__inner { width: 100%; max-width: 1040px; }
+    .hero__video, .hero__shade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    .hero__video { object-fit: cover; }
+    .hero__shade {                   /* лёгкая виньетка и плавный уход в чёрный снизу */
+      background:
+        linear-gradient(to bottom, rgba(6,6,5,.68) 0%, rgba(6,6,5,.3) 13%, rgba(6,6,5,0) 27%, rgba(6,6,5,0) 36%, rgba(6,6,5,.62) 60%, rgba(6,6,5,.9) 82%, var(--bg) 100%),
+        radial-gradient(ellipse 85% 90% at 50% 40%, transparent 45%, rgba(6,6,5,.6) 100%);
+    }
+    .hero .logo { position: absolute; top: clamp(4px, 2vh, 24px); left: 50%; transform: translateX(-50%); margin: 0; }
+    .hero__inner { width: 100%; max-width: 1140px; }
     .hero h1, .follow__title, .stat__num {   /* буквы светлые сверху и темнее снизу */
       background: linear-gradient(#fff 32%, #a3a19d 92%);
       -webkit-background-clip: text;
@@ -257,9 +245,9 @@
     }
     .hero h1 {
       font-weight: 500;
-      font-size: clamp(40px, 6.1vw, 86px);
-      line-height: 1.04;
-      letter-spacing: -0.038em;
+      font-size: clamp(38px, 4.9vw, 70px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
       padding-bottom: .12em;         /* чтобы не обрезались хвосты букв */
       text-wrap: balance;
     }
@@ -294,7 +282,7 @@
       display: flex;
       justify-content: center;
       gap: 10px;
-      margin: clamp(18px, 2vw, 26px) 0 clamp(26px, 3vw, 38px);
+      margin: clamp(14px, 1.4vw, 20px) 0 clamp(18px, 1.8vw, 26px);
     }
     .socials a {
       display: inline-flex;
@@ -329,10 +317,11 @@
     .bio {
       max-width: 520px;
       margin: 0 auto;
-      font-size: clamp(18px, 1.7vw, 23px);
-      line-height: 1.52;
+      font-size: clamp(17px, 1.45vw, 21px);
+      line-height: 1.45;
       letter-spacing: -0.01em;
-      color: rgba(245, 245, 244, .64);
+      color: rgba(245, 245, 244, .8);
+      text-shadow: 0 1px 12px rgba(0,0,0,.6);
       text-wrap: balance;
     }
 
@@ -347,7 +336,7 @@
       gap: 8px 11px;
       width: fit-content;
       max-width: 100%;
-      margin: clamp(22px, 2.4vw, 30px) auto 0;
+      margin: clamp(14px, 1.6vw, 22px) auto 0;
       font-size: 20px;
       letter-spacing: -0.01em;
     }
@@ -377,7 +366,7 @@
     .secret {
       position: absolute;
       z-index: 5;
-      top: calc(100% + 8px);
+      bottom: calc(100% + 8px);      /* открывается вверх, чтобы всегда было на экране */
       right: -122px;
       width: 330px;
       padding: 18px;
@@ -389,8 +378,8 @@
       line-height: 1.35;
       visibility: hidden;
       opacity: 0;
-      transform: translateY(-6px) scale(.97);
-      transform-origin: 50% 0;
+      transform: translateY(6px) scale(.97);
+      transform-origin: 50% 100%;
       transition: opacity .2s, transform .3s cubic-bezier(.2,.8,.2,1), visibility .2s;
     }
     .secret.open { visibility: visible; opacity: 1; transform: none; }
@@ -426,7 +415,7 @@
     .secret__item svg { flex: none; width: 17px; height: 17px; opacity: .7; }
     @media (max-width: 600px) {
       .building { width: 100%; font-size: 17px; }
-      .building__label { flex-basis: 100%; color: rgba(245,245,244,.64); }
+      .building__label { flex-basis: 100%; margin-bottom: -4px; color: rgba(245,245,244,.75); }
       .secret { right: 0; left: 0; margin: 0 auto; width: min(330px, 100%); }
     }
     @media (prefers-reduced-motion: reduce) { .secret, .glass { transition: none; } }
@@ -725,8 +714,18 @@
   </div>
 
   <!-- ================= HERO ================= -->
-  <div class="ambient" aria-hidden="true"></div>
   <section class="hero">
+    <!-- Видео на весь экран: вертикальное на телефоне, горизонтальное на компьютере -->
+    <video class="hero__video" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <script>
+      (function () {
+        const v = document.querySelector(".hero__video");
+        const vertical = matchMedia("(max-aspect-ratio: 4/5)").matches;
+        v.poster = vertical ? "poster-mobile.jpg" : "poster.jpg";
+        v.src = vertical ? "video-mobile.mp4" : "video.mp4";
+      })();
+    </script>
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
       <video class="logo" src="logo.mp4" autoplay muted loop playsinline aria-label="IZOTOVVO"></video>
@@ -765,7 +764,7 @@
   <!-- ================= ОСТАЛЬНОЕ — В TELEGRAM ================= -->
   <section class="follow">
     <div class="follow__card" id="followCard">
-      <video class="follow__video" src="video.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+      <video class="follow__video" src="telegram.mp4" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
       <div class="follow__box">
         <h2 class="follow__title">Остальное – в&nbsp;Telegram</h2>
         <p class="follow__text">То, что не влезает в Instagram:</p>
