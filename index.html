@@ -217,7 +217,8 @@
     a.glass:hover { transform: translateY(-2px); filter: brightness(1.25); }
 
     /* Анимации иконок при наведении. На телефоне проигрываются один раз при открытии и при нажатии */
-    .glass svg, .glass svg *, .pill img { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+    .glass svg, .glass svg * { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+    .pill img { transition: transform .9s cubic-bezier(.3, 1.45, .5, 1); }   /* оборот с лёгким перелётом */
     .glass svg { overflow: visible; }
     .glass svg * { transform-box: fill-box; transform-origin: center; }
     .glass.play .ig, .glass:active .ig { transform: rotate(-10deg) scale(1.1); }
@@ -226,7 +227,7 @@
     .glass.play .yt .tri, .glass:active .yt .tri { transform: translateX(1.6px) scale(1.08); }
     .glass.play .tg, .glass:active .tg { transform: scale(1.08); }
     .glass.play .tg .plane, .glass:active .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
-    .pill.play img, .pill:active img { animation: mpPulse .9s ease-out; }
+    .pill.play img, .pill:active img { transform: rotate(360deg) scale(1.14); }
     @media (hover: hover) and (pointer: fine) {
       .glass:hover .ig { transform: rotate(-10deg) scale(1.1); }
       .glass:hover .ig .lens { transform: scale(.72); }
@@ -234,15 +235,9 @@
       .glass:hover .yt .tri { transform: translateX(1.6px) scale(1.08); }
       .glass:hover .tg { transform: scale(1.08); }
       .glass:hover .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
-      .pill:hover img { animation: mpPulse .9s ease-out infinite; }
+      .pill:hover img { transform: rotate(360deg) scale(1.14); }
     }
     a.glass:active { transform: scale(.96); }
-    @keyframes mpPulse {             /* логотип MotionPulse бьётся, как пульс: два удара и пауза */
-      0%, 60%, 100% { transform: scale(1); }
-      15% { transform: scale(1.18); box-shadow: 0 0 0 1px rgba(255,255,255,.3), 0 0 14px rgba(255,154,60,.6); }
-      28% { transform: scale(1.02); }
-      42% { transform: scale(1.12); }
-    }
     @media (prefers-reduced-motion: reduce) {
       .glass svg, .glass svg *, .pill img { transform: none !important; animation: none !important; }
     }
@@ -283,6 +278,8 @@
       padding-bottom: .12em;         /* чтобы не обрезались хвосты букв */
       text-wrap: balance;
     }
+    .hero h1 span { display: block; }   /* мысль делится на две строки: «От идеи» / «до международного бренда» */
+    @media (max-width: 600px) { .hero h1 { font-size: min(9.2vw, 44px); line-height: 1.1; } }
     /* Мазок маркером под заголовком: отдельная полоса, проявляется слева направо */
     .stroke {
       display: block;
@@ -333,7 +330,7 @@
       .socials svg { width: 17px; height: 17px; }
     }
 
-    @media (max-width: 350px) { .hero h1 { font-size: 34px; } .socials { gap: 5px; } .socials a { padding: 0 8px 0 7px; gap: 5px; font-size: 12px; } .socials svg { width: 15px; height: 15px; } }
+    @media (max-width: 350px) { .socials { gap: 5px; } .socials a { padding: 0 8px 0 7px; gap: 5px; font-size: 12px; } .socials svg { width: 15px; height: 15px; } }
 
     /* Логотип над заголовком */
     .logo {
@@ -354,8 +351,8 @@
       font-size: clamp(17px, 1.45vw, 21px);
       line-height: 1.45;
       letter-spacing: -0.01em;
-      color: rgba(245, 245, 244, .8);
-      text-shadow: 0 1px 12px rgba(0,0,0,.6);
+      color: rgba(245, 245, 244, .94);
+      text-shadow: 0 1px 14px rgba(0,0,0,.75);
       text-wrap: balance;
     }
 
@@ -375,7 +372,9 @@
       letter-spacing: -0.01em;
     }
     .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 8px; font-weight: 500; }
-    .pill img {
+    .pill img { display: block; width: 100%; height: 100%; }
+    .mp {                            /* тёмный квадратик стоит на месте, крутится только звезда */
+      flex: none;
       width: 28px;
       height: 28px;
       padding: 3px;
@@ -835,7 +834,7 @@
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
       <video class="logo" src="logo.mp4" autoplay muted loop playsinline aria-label="IZOTOVVO"></video>
-      <h1>От идеи до международного бренда</h1>
+      <h1><span>От идеи</span> <span>до&nbsp;международного бренда</span></h1>
 
       <nav class="socials" aria-label="Соцсети">
         <a class="glass" href="https://t.me/izotovvo" target="_blank" rel="noopener" aria-label="Telegram">
@@ -846,12 +845,12 @@
           <svg class="yt" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.500" fill="#ff0033"/><path class="tri" fill="#fff" d="m10 8.500 6 3.500-6 3.500z"/></svg>@izotov_a</a>
       </nav>
 
-      <p class="bio">В 17 бросил школу и уехал в Москву без денег. Теперь строю бренды и показываю весь путь.</p>
+      <p class="bio">В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без денег. Теперь строю бренды и показываю весь путь.</p>
 
       <!-- Проекты: кнопка MotionPulse и окошко с секретным проектом -->
       <div class="building">
         <span class="building__label">Строю</span>
-        <a class="pill glass" href="https://themotionpulse.com" target="_blank" rel="noopener"><img src="https://themotionpulse.com/cdn/shop/files/MP_Without_Background-10_11.png?crop=center&amp;height=64&amp;width=64" alt="">MotionPulse</a>
+        <a class="pill glass" href="https://themotionpulse.com" target="_blank" rel="noopener"><span class="mp"><img src="https://themotionpulse.com/cdn/shop/files/MP_Without_Background-10_11.png?crop=center&amp;height=64&amp;width=64" alt=""></span>MotionPulse</a>
         <button class="more" id="moreBtn" type="button" aria-expanded="false" aria-controls="secret"><span>+ ещё 1 проект</span></button>
         <div class="secret" id="secret" role="group" aria-label="Ещё 1 проект">
           <div class="secret__head">
