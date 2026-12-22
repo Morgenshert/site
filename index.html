@@ -29,7 +29,7 @@
       --intro-text: #111;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;   /* на iPhone и Mac — шрифт Apple, на остальных — Inter */
       position: relative;            /* от него считается цветной фон */
@@ -216,6 +216,37 @@
     }
     a.glass:hover { transform: translateY(-2px); filter: brightness(1.25); }
 
+    /* Анимации иконок при наведении. На телефоне проигрываются один раз при открытии и при нажатии */
+    .glass svg, .glass svg *, .pill img { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+    .glass svg { overflow: visible; }
+    .glass svg * { transform-box: fill-box; transform-origin: center; }
+    .glass.play .ig, .glass:active .ig { transform: rotate(-10deg) scale(1.1); }
+    .glass.play .ig .lens, .glass:active .ig .lens { transform: scale(.72); }
+    .glass.play .yt, .glass:active .yt { transform: scale(1.12); }
+    .glass.play .yt .tri, .glass:active .yt .tri { transform: translateX(1.6px) scale(1.08); }
+    .glass.play .tg, .glass:active .tg { transform: scale(1.08); }
+    .glass.play .tg .plane, .glass:active .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
+    .pill.play img, .pill:active img { animation: mpPulse .9s ease-out; }
+    @media (hover: hover) and (pointer: fine) {
+      .glass:hover .ig { transform: rotate(-10deg) scale(1.1); }
+      .glass:hover .ig .lens { transform: scale(.72); }
+      .glass:hover .yt { transform: scale(1.12); }
+      .glass:hover .yt .tri { transform: translateX(1.6px) scale(1.08); }
+      .glass:hover .tg { transform: scale(1.08); }
+      .glass:hover .tg .plane { transform: translate(1.4px, -1.4px) rotate(-10deg) scale(1.06); }
+      .pill:hover img { animation: mpPulse .9s ease-out infinite; }
+    }
+    a.glass:active { transform: scale(.96); }
+    @keyframes mpPulse {             /* логотип MotionPulse бьётся, как пульс: два удара и пауза */
+      0%, 60%, 100% { transform: scale(1); }
+      15% { transform: scale(1.18); box-shadow: 0 0 0 1px rgba(255,255,255,.3), 0 0 14px rgba(255,154,60,.6); }
+      28% { transform: scale(1.02); }
+      42% { transform: scale(1.12); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glass svg, .glass svg *, .pill img { transform: none !important; animation: none !important; }
+    }
+
     /* ================= HERO ================= */
     .hero {                          /* первый экран: видео во весь экран, текст по центру */
       position: relative;
@@ -230,13 +261,14 @@
     }
     .hero__video, .hero__shade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
     .hero__video { object-fit: cover; }
-    .hero__shade {                   /* виньетка: края тёмные, центр светлее, снизу уход в чёрный */
+    .hero__shade {                   /* виньетка: края тёмные, центр светлее; чёрный низ заходит за край видео и тает */
+      height: calc(100% + 180px);
       background:
-        linear-gradient(to bottom, rgba(6,6,5,.35) 0%, rgba(6,6,5,0) 25%, rgba(6,6,5,0) 55%, rgba(6,6,5,.7) 84%, var(--bg) 100%),
-        radial-gradient(ellipse 72% 78% at 50% 44%, rgba(6,6,5,.34) 0%, rgba(6,6,5,.56) 55%, rgba(6,6,5,.95) 100%);
+        linear-gradient(to bottom, rgba(6,6,5,.4) 0%, rgba(6,6,5,0) 20%, rgba(6,6,5,0) 45%, rgba(6,6,5,.78) 70%, var(--bg) calc(100% - 215px), var(--bg) calc(100% - 140px), rgba(6,6,5,0) 100%),
+        radial-gradient(ellipse 66% 74% at 50% 42%, rgba(6,6,5,.28) 0%, rgba(6,6,5,.58) 55%, rgba(6,6,5,.97) 100%) 0 0 / 100% calc(100% - 180px) no-repeat;
     }
     .hero__inner { width: 100%; max-width: 1140px; }
-    .hero h1, .follow__title, .stat__num {   /* буквы светлые сверху и темнее снизу */
+    .hero h1, .stat__num {   /* буквы светлые сверху и темнее снизу */
       background: linear-gradient(#fff 32%, #a3a19d 92%);
       -webkit-background-clip: text;
               background-clip: text;
@@ -300,6 +332,8 @@
       .socials a { height: 44px; padding: 0 11px 0 9px; gap: 6px; font-size: 13px; }
       .socials svg { width: 17px; height: 17px; }
     }
+
+    @media (max-width: 350px) { .socials { gap: 5px; } .socials a { padding: 0 8px 0 7px; gap: 5px; font-size: 12px; } .socials svg { width: 15px; height: 15px; } }
 
     /* Логотип над заголовком */
     .logo {
@@ -576,85 +610,92 @@
       100% { box-shadow: 0 0 0 0 rgba(255,154,60,0); }
     }
 
-    /* ===== Карточка «Остальное — в Telegram»: видео сверху, текст на чистом фоне ===== */
+    /* ===== Карточка «Остальное — в Telegram» ===== */
     .follow {
-      position: relative;
-      padding: clamp(40px, 4vw, 54px) 16px 0;
+      overflow-x: clip;
+      padding: clamp(40px, 5vw, 64px) 16px clamp(56px, 6vw, 80px);
       display: flex;
       justify-content: center;
     }
     .follow__card {
       position: relative;
       width: 100%;
-      max-width: 640px;
-      overflow: hidden;
-      border-radius: 32px;
-      background: #111110;
-      box-shadow: 0 40px 120px -30px rgb(var(--glow, 190 110 50) / .3);   /* отсвет от видео */
+      max-width: 620px;
+      isolation: isolate;
       opacity: 0;
       transform: translateY(30px);
       transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1);
     }
-    .follow__card::after {           /* тонкая кромка поверх видео и плашки */
+    .follow__card.seen { opacity: 1; transform: none; }
+    /* Мягкое ровное свечение вокруг плашки: цвет берётся из видео (средний цвет кадра) и плавно меняется */
+    .follow__card::before {
+      content: "";
+      position: absolute;
+      inset: 6% -3% 2%;
+      z-index: -1;
+      border-radius: 48px;
+      pointer-events: none;
+      background: rgb(var(--glow, 255 170 110));
+      filter: blur(60px);
+      opacity: .32;
+      transition: background 1.5s linear;
+    }
+    .follow__box {                  /* скруглённая плашка с видео вместо белого фона */
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 28px;
+      padding: clamp(56px, 9vw, 88px) 24px clamp(72px, 10vw, 100px);
+      text-align: center;
+      background: #111;
+    }
+    .follow__box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+    .follow__box::after {            /* затемнение, чтобы текст читался */
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: inherit;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.09);
-      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0,0,0,.55), rgba(0,0,0,.35));
     }
-    .follow__card.seen { opacity: 1; transform: none; }
-    .follow__video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #1a1512; }
-    .follow__box { padding: clamp(26px, 4vw, 36px) clamp(18px, 4vw, 32px) clamp(24px, 4vw, 36px); }
     .follow__title {
-      font-weight: 500;
-      font-size: clamp(33px, 5vw, 52px);
-      line-height: 1.08;
-      letter-spacing: -0.035em;
-      padding-bottom: .1em;
+      font-weight: 600;
+      font-size: clamp(36px, 5.6vw, 58px);   /* чуть меньше главного заголовка */
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      text-shadow: 0 2px 24px rgba(0,0,0,.35);
     }
-    .follow__text { font-size: 17px; color: rgba(245,245,244,.62); }
-    .follow__list { list-style: none; display: grid; gap: 6px; margin: 20px 0; }
-    .follow__list li {
-      display: flex;
+    .follow__text {
+      max-width: 420px;
+      margin: 18px auto 0;
+      font-size: clamp(16px, 1.7vw, 19px);
+      line-height: 1.5;
+      color: rgba(255,255,255,.88);
+    }
+    .follow__btn {                  /* белая кнопка-пилюля на нижней границе плашки */
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 50%);
+      display: inline-flex;
       align-items: center;
-      gap: 15px;
-      min-height: 78px;
-      padding: 14px 18px;
-      border-radius: 20px;
-      background: rgba(255,255,255,.04);
-      font-size: 17px;
-      line-height: 1.4;
-      color: rgba(245,245,244,.62);
-    }
-    .follow__list b { font-weight: 500; color: #f5f5f4; }
-    .follow__list i {                /* цветная иконка, как у приложения */
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      color: #fff;
-      background: linear-gradient(var(--a), var(--b));
-      box-shadow: inset 0 1px .5px rgba(255,255,255,.55), 0 6px 18px -4px var(--b);
-    }
-    .follow__list svg { width: 23px; height: 23px; }
-    .follow__btn {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       gap: 10px;
-      height: 56px;
+      padding: 18px 34px;
       border-radius: 999px;
       overflow: hidden;              /* блик не выходит за края кнопки */
-      background: #f5f5f3;
+      background: #fff;
       color: #000;
       font-weight: 600;
-      font-size: 16px;
-      box-shadow: 0 0 34px -4px rgba(255,154,60,.5);
-      transition: transform .2s, background .2s, box-shadow .2s;
+      font-size: 17px;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      transition: transform .2s, background .2s;
     }
     /* световой блик, который пробегает по кнопке раз в 4 секунды */
     .follow__btn::after {
@@ -676,7 +717,7 @@
     @media (prefers-reduced-motion: reduce) {
       .follow__btn::after { animation: none; display: none; }
     }
-    .follow__btn:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 0 44px 0 rgba(255,154,60,.65); }
+    .follow__btn:hover { transform: translate(-50%, calc(50% - 2px)); background: #f2f2f2; }
     .follow__btn svg { width: 20px; height: 20px; }
 
     /* Крупное имя-подложка в конце страницы */
@@ -737,7 +778,23 @@
 
     /* Телефон */
     @media (max-width: 600px) {
-      .follow__list li { gap: 12px; padding: 13px 12px; min-height: 70px; font-size: 15.5px; letter-spacing: -0.01em; }
+      /* на телефоне — спокойный статичный ореол вместо «живого» свечения из видео (Safari на iPhone с ним мерцает) */
+      .follow__card::before {
+        content: "";
+        position: absolute;
+        left: -4%;
+        right: -4%;
+        top: -14%;
+        bottom: -14%;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(closest-side, rgba(255, 186, 120, .16), rgba(255, 186, 120, .06) 60%, transparent);
+        filter: none;
+        opacity: 1;
+        border-radius: 0;
+      }
+      .follow__btn { padding: 13px 22px; font-size: 15px; gap: 8px; }
+      .follow__btn svg { width: 17px; height: 17px; }
     }
     @media (max-width: 600px) {
       .stroke { width: 5.6em; transform: translateX(.35em); margin-top: 0; }
@@ -782,11 +839,11 @@
 
       <nav class="socials" aria-label="Соцсети">
         <a class="glass" href="https://t.me/izotovvo" target="_blank" rel="noopener" aria-label="Telegram">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aa5e6"/><path fill="#fff" d="m5 11.8 12.2-4.9c.6-.2 1.1.2.9 1l-2 9.700c-.2.7-.6.900-1.200.500l-3-2.200-1.500 1.400c-.3.3-.5.3-.6-.2l-1-3.400-3.600-1.100c-.7-.2-.7-.600-.2-.8z"/></svg>@izotovvo</a>
+          <svg class="tg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aa5e6"/><path class="plane" fill="#fff" d="m5 11.8 12.2-4.9c.6-.2 1.1.2.9 1l-2 9.700c-.2.7-.6.900-1.200.500l-3-2.200-1.500 1.400c-.3.3-.5.3-.6-.2l-1-3.400-3.600-1.100c-.7-.2-.7-.600-.2-.8z"/></svg>@izotovvo</a>
         <a class="glass" href="https://www.instagram.com/izotovvo/" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2.4"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffc14d"/><stop offset=".5" stop-color="#f5365c"/><stop offset="1" stop-color="#a03be0"/></linearGradient></defs><rect x="2.200" y="2.200" width="19.600" height="19.600" rx="6"/><circle cx="12" cy="12" r="4.400"/><circle cx="17.400" cy="6.600" r=".4"/></svg>@izotovvo</a>
+          <svg class="ig" viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2.4"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffc14d"/><stop offset=".5" stop-color="#f5365c"/><stop offset="1" stop-color="#a03be0"/></linearGradient></defs><rect x="2.200" y="2.200" width="19.600" height="19.600" rx="6"/><circle class="lens" cx="12" cy="12" r="4.400"/><circle cx="17.400" cy="6.600" r=".4"/></svg>@izotovvo</a>
         <a class="glass" href="https://www.youtube.com/@izotov_a" target="_blank" rel="noopener" aria-label="YouTube">
-          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.500" fill="#ff0033"/><path fill="#fff" d="m10 8.500 6 3.500-6 3.500z"/></svg>@izotov_a</a>
+          <svg class="yt" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.500" fill="#ff0033"/><path class="tri" fill="#fff" d="m10 8.500 6 3.500-6 3.500z"/></svg>@izotov_a</a>
       </nav>
 
       <p class="bio">В 17 бросил школу и уехал в Москву без денег. Теперь строю бренды и показываю весь путь.</p>
@@ -813,17 +870,15 @@
   <!-- ================= ОСТАЛЬНОЕ — В TELEGRAM ================= -->
   <section class="follow">
     <div class="follow__card" id="followCard">
-      <video class="follow__video" src="telegram.mp4" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
       <div class="follow__box">
-        <h2 class="follow__title">Остальное – в&nbsp;Telegram</h2>
-        <p class="follow__text">То, что не влезает в Instagram:</p>
-        <ul class="follow__list">
-          <li><i style="--a:#ffb35c;--b:#f0701a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M9 6h9v9"/></svg></i><span>Как строю <b>новый проект</b> с&nbsp;нуля</span></li>
-          <li><i style="--a:#ff7a6b;--b:#d92f3a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 1-4L16 5l3 3L9 18z"/></svg></i><span><b>Ошибки и выводы</b> без прикрас</span></li>
-          <li><i style="--a:#6cc3ff;--b:#1f74e0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c4.500 5 4.500 12 0 17M12 3.500c-4.500 5-4.500 12 0 17"/></svg></i><span>Жизнь между <b>Москвой и&nbsp;Азией</b></span></li>
-        </ul>
-        <a class="follow__btn" href="https://t.me/izotovvo" target="_blank" rel="noopener">Перейти в Telegram →</a>
+        <video class="follow__video" src="telegram.mp4" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+        <h2 class="follow__title">Остальное –<br>в Telegram</h2>
+        <p class="follow__text">Про жизнь и развитие моих проектов – то, что не влезает в Instagram.</p>
       </div>
+      <a class="follow__btn" href="https://t.me/izotovvo" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5 2.5 10.8l7 2.7m12-10L18 20.5l-8.5-7m12-10-12 10m0 0V19l3.2-3.3"/></svg>
+        Перейти в Telegram
+      </a>
     </div>
   </section>
 
@@ -1066,6 +1121,12 @@
         } catch (e) {}
       }, 500);
     })();
+
+    /* Иконки по очереди один раз «оживают» после открытия страницы */
+    document.querySelectorAll(".socials .glass, .building .glass").forEach((el, i) => {
+      setTimeout(() => el.classList.add("play"), 1500 + i * 220);
+      setTimeout(() => el.classList.remove("play"), 2400 + i * 220);
+    });
 
     /* Страховка: запускаем фоновые ролики, если браузер их приостановил */
     const playAll = () => document.querySelectorAll("video[autoplay]").forEach(v => v.play().catch(() => {}));
