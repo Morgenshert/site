@@ -329,6 +329,103 @@
       background: #000;
       padding: 2px;
     }
+
+    /* ===== Строка «Строю: MotionPulse + ещё 1 проект» и окошко с секретом ===== */
+    .building {
+      position: relative;
+      z-index: 5;                    /* окошко ложится поверх цифр */
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 14px;
+      margin-top: clamp(26px, 3vw, 36px);
+      font-size: clamp(16px, 1.6vw, 19px);
+    }
+    .building__label { color: rgba(255,255,255,.7); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 6px 18px 6px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.2);
+      font-weight: 500;
+      transition: background .2s, border-color .2s;
+    }
+    .pill:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.38); }
+    .pill img { width: 30px; height: 30px; padding: 3px; border-radius: 50%; background: #000; }
+    .more {
+      min-height: 44px;
+      padding: 0 4px;
+      border: 0;
+      background: none;
+      color: #fff;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(255,255,255,.4);
+      text-underline-offset: 6px;
+      transition: text-decoration-color .2s;
+    }
+    .more:hover, .more[aria-expanded="true"] { text-decoration-color: #fff; }
+    .pill:focus-visible, .more:focus-visible, .secret :focus-visible { outline: 2px solid #ff9a3c; outline-offset: 3px; }
+    .secret {
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 50%;
+      width: min(400px, 100%);
+      padding: 20px;
+      border-radius: 24px;
+      background: #171513;
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 24px 60px rgba(0,0,0,.7);
+      text-align: left;
+      font-size: 16px;
+      line-height: 1.4;
+      visibility: hidden;
+      opacity: 0;
+      transform: translate(-50%, -8px);
+      transition: opacity .2s, transform .25s cubic-bezier(.2,.8,.2,1), visibility .2s;
+    }
+    .secret.open { visibility: visible; opacity: 1; transform: translate(-50%, 0); }
+    .secret__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 600; }
+    .secret__close {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px -8px 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      cursor: pointer;
+    }
+    .secret__close:hover { background: rgba(255,255,255,.16); }
+    .secret__close svg { width: 16px; height: 16px; }
+    .secret__item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+    }
+    .secret__item svg { flex: none; width: 22px; height: 22px; opacity: .8; }
+    .secret__item b { display: block; font-weight: 500; }
+    .secret__item span { color: rgba(255,255,255,.62); }
+    .secret__link { display: block; padding: 14px 0 2px; color: rgba(255,255,255,.75); }
+    .secret__link u { color: #fff; text-underline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .secret { transition: none; } }
+    @media (max-width: 600px) {      /* на телефоне всё помещается в одну строку */
+      .building { gap: 8px; font-size: 15px; }
+      .pill { gap: 7px; padding: 6px 13px 6px 6px; }
+    }
+
     .scroll-hint {
       position: absolute;
       bottom: 28px;
@@ -552,6 +649,19 @@
       line-height: 1.5;
       color: rgba(255,255,255,.88);
     }
+    .follow__list {                 /* что будет в канале */
+      list-style: none;
+      width: fit-content;
+      max-width: 100%;
+      margin: 24px auto 0;
+      text-align: left;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.4;
+      text-shadow: 0 1px 12px rgba(0,0,0,.6);
+    }
+    .follow__list li { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+    .follow__list li + li { border-top: 1px solid rgba(255,255,255,.18); }
+    .follow__list svg { flex: none; width: 21px; height: 21px; opacity: .85; }
     .follow__btn {                  /* белая кнопка-пилюля на нижней границе плашки */
       position: absolute;
       left: 50%;
@@ -687,6 +797,24 @@
         <p>Показываю весь свой путь в соцсетях.</p>
       </div>
 
+      <!-- Проекты: кнопка MotionPulse и окошко с секретным проектом -->
+      <div class="building" id="building">
+        <span class="building__label">Строю</span>
+        <a class="pill" href="https://themotionpulse.com" target="_blank" rel="noopener"><img src="https://themotionpulse.com/cdn/shop/files/MP_Without_Background-10_11.png?crop=center&amp;height=64&amp;width=64" alt="">MotionPulse</a>
+        <button class="more" id="moreBtn" type="button" aria-expanded="false" aria-controls="secret">+ ещё 1 проект</button>
+        <div class="secret" id="secret" role="group" aria-label="Ещё 1 проект">
+          <div class="secret__head">
+            Ещё 1 проект
+            <button class="secret__close" id="secretClose" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+          </div>
+          <div class="secret__item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+            <div><b>AI-инструмент для видео</b><span>Пока секретно</span></div>
+          </div>
+          <a class="secret__link" href="https://t.me/izotovvo" target="_blank" rel="noopener">Первым расскажу <u>в Telegram</u></a>
+        </div>
+      </div>
+
       <!-- Цифры берутся из stats.json, который раз в час обновляется из Shopify -->
       <div class="stats" id="stats">
         <div class="stat">
@@ -715,7 +843,12 @@
       <div class="follow__box">
         <video class="follow__video" src="telegram.mp4" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
         <h2 class="follow__title">Остальное –<br>в Telegram</h2>
-        <p class="follow__text">Про жизнь и развитие моих проектов – то, что не влезает в Instagram.</p>
+        <p class="follow__text">То, что не влезает в Instagram:</p>
+        <ul class="follow__list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 19 4M10 4h9v9"/></svg>Как строю новый проект с нуля</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-4L16 5l3 3L8 19z"/></svg>Ошибки и выводы без прикрас</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg>Жизнь между Москвой и Азией</li>
+        </ul>
       </div>
       <a class="follow__btn" href="https://t.me/izotovvo" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5 2.5 10.8l7 2.7m12-10L18 20.5l-8.5-7m12-10-12 10m0 0V19l3.2-3.3"/></svg>
@@ -845,6 +978,19 @@
         .then(finish)
         .catch(() => {});
     }
+
+    /* ======================= СЕКРЕТНЫЙ ПРОЕКТ ======================= */
+    (function () {
+      const box = document.getElementById("secret");
+      const btn = document.getElementById("moreBtn");
+      const toggle = open => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+      btn.addEventListener("click", () => toggle(!box.classList.contains("open")));
+      document.getElementById("secretClose").addEventListener("click", () => { toggle(false); btn.focus(); });
+      document.addEventListener("click", e => { if (!box.contains(e.target) && !btn.contains(e.target)) toggle(false); });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && box.classList.contains("open")) { toggle(false); btn.focus(); }
+      });
+    })();
 
     /* ======================= ЖИВЫЕ ЦИФРЫ ======================= */
     // Запасные значения, если stats.json не загрузился
