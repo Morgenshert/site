@@ -683,7 +683,7 @@
       padding: clamp(72px, 9vw, 130px) 12px 0;
       text-align: center;
       font-weight: 500;
-      font-size: min(14.6vw, 210px);
+      font-size: min(16.4vw, 236px);
       line-height: 1.15;
       letter-spacing: -0.055em;
       white-space: nowrap;
@@ -691,6 +691,10 @@
       user-select: none;
       -webkit-user-select: none;
     }
+
+    @media (max-width: 480px) { .copyright__dot { display: block; height: 0; overflow: hidden; } }
+    .copyright a { display: inline-block; padding: 10px 0; transition: color .2s; }
+    .copyright a:hover { color: #fff; }
 
     /* Свой курсор: только там, где есть мышка */
     .cursor { display: none; }
@@ -843,8 +847,8 @@
   <div class="stats__note"><span class="live-dot"></span>живые данные магазина</div>
   </section>
 
-  <div class="backdrop" aria-hidden="true">Антон Изотов</div>
-  <footer class="copyright">© 2026 · antonizotov.com</footer>
+  <div class="backdrop" aria-hidden="true">Anton Izotov</div>
+  <footer class="copyright">© 2026 · antonizotov.com<span class="copyright__dot"> · </span><a href="privacy.html">Политика конфиденциальности</a></footer>
 
   <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path stroke="#0b0b0b" stroke-width="1.600" stroke-linejoin="round" d="M3 3 20 10l-7.200 2.800L10 20z"/></svg></div>
 
