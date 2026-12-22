@@ -17,6 +17,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+  <script>
+    /* Заставка при открытии. Не показываем, если человек вернулся назад, пришёл с другой страницы этого сайта или просит меньше движения */
+    (function () {
+      const nav = performance.getEntriesByType("navigation")[0];
+      const inside = document.referrer.startsWith(location.origin + "/");
+      if (Element.prototype.animate && !inside && !location.hash && !(nav && nav.type === "back_forward") &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("opening-on");
+    })();
+  </script>
   <style>
     :root {
       --text: #fff;
@@ -243,6 +252,49 @@
     @media (prefers-reduced-motion: reduce) {
       .glass svg, .glass svg *, .mp, .pill img { transform: none !important; animation: none !important; }
     }
+
+    /* ================= ЗАСТАВКА: логотип из темноты, вокруг иконки, потом всё разлетается по местам ================= */
+    .opening { display: none; }
+    .opening-on .opening { display: block; position: fixed; inset: 0; z-index: 90; pointer-events: none; animation: openingSafety 0s 7s forwards; }
+    @keyframes openingSafety { to { visibility: hidden; } }      /* страховка: темнота уйдёт, даже если что-то сломается */
+    .opening__dark { position: absolute; inset: 0; background: #050505; }
+    .opening__glow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 560px;
+      height: 360px;
+      margin: -180px 0 0 -280px;
+      background: radial-gradient(closest-side, rgba(255,170,100,.34), rgba(255,140,70,.1) 55%, transparent);
+      opacity: 0;
+    }
+    .opening__icon {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: grid;
+      place-items: center;
+      width: 50px;
+      height: 50px;
+      margin: -25px 0 0 -25px;
+      opacity: 0;
+      will-change: transform;
+    }
+    .opening__icon::before {         /* стеклянный кружок вокруг иконки */
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.09);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.12), 0 0 22px rgba(255,255,255,.1);
+      transition: opacity .35s;
+    }
+    .opening__icon.landing::before { opacity: 0; }
+    .opening__icon svg, .opening__icon .mp { position: relative; width: 24px; height: 24px; }
+    .opening__icon img { display: block; width: 100%; height: 100%; }
+    .opening-on .logo { position: relative; z-index: 95; opacity: 0; animation: openingLogo 0s 7s forwards; }
+    @keyframes openingLogo { to { opacity: 1; } }
+    .opening-on .hero .glass svg:not(.landed), .opening-on .hero .mp:not(.landed) { opacity: 0; animation: openingLogo 0s 7s forwards; }
 
     /* ================= HERO ================= */
     .hero {                          /* первый экран: видео во весь экран, текст по центру */
@@ -822,6 +874,9 @@
     <button class="skip" id="skip" type="button">Пропустить</button>
   </div>
 
+  <!-- ================= ЗАСТАВКА ================= -->
+  <div class="opening" id="opening" aria-hidden="true"><div class="opening__dark"></div><div class="opening__glow"></div></div>
+
   <!-- ================= HERO ================= -->
   <section class="hero">
     <!-- Видео на весь экран: вертикальное на телефоне, горизонтальное на компьютере -->
@@ -1125,11 +1180,100 @@
       }, 500);
     })();
 
-    /* Иконки по очереди один раз «оживают» после открытия страницы */
-    document.querySelectorAll(".socials .glass, .building .glass").forEach((el, i) => {
-      setTimeout(() => el.classList.add("play"), 1500 + i * 220);
-      setTimeout(() => el.classList.remove("play"), 2400 + i * 220);
-    });
+    /* Иконка один раз «оживает», как при наведении */
+    const wink = (el, delay = 0) => {
+      setTimeout(() => el.classList.add("play"), delay);
+      setTimeout(() => el.classList.remove("play"), delay + 900);
+    };
+    const pills = [...document.querySelectorAll(".socials .glass, .building .glass")];
+
+    /* ======================= ЗАСТАВКА ======================= */
+    (async function () {
+      const root = document.documentElement;
+      if (!root.classList.contains("opening-on")) { pills.forEach((el, i) => wink(el, 1500 + i * 220)); return; }
+      const box = document.getElementById("opening");
+      const logo = document.querySelector(".logo");
+      const OPEN = 1800;             // когда темнота начинает расходиться, мс
+      const anims = [];
+      const move = (el, frames, o) => { const a = el.animate(frames, { fill: "both", ...o }); anims.push(a); return a; };
+      const soft = "cubic-bezier(.16, 1, .3, 1)", glide = "cubic-bezier(.65, 0, .2, 1)";
+
+      // ждём шрифт и логотип, но не дольше секунды
+      const ready = Promise.all([
+        document.fonts ? document.fonts.ready : 0,
+        logo.readyState >= 2 ? 0 : new Promise(ok => logo.addEventListener("loadeddata", ok, { once: true })),
+      ]);
+      await Promise.race([ready, new Promise(ok => setTimeout(ok, 1000))]);
+
+      const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
+      const lr = logo.getBoundingClientRect();
+      const slots = pills.map(el => { const slot = el.querySelector("svg, .mp"); return { slot, t: slot.getBoundingClientRect() }; });   // места иконок меряем до начала движения
+      const big = Math.min(1.75, (W - 40) / lr.width);
+      const dx = cx - (lr.left + lr.width / 2), dy = cy - (lr.top + lr.height / 2);
+      const at = (k, x = dx, y = dy) => `translate(${x}px, ${y}px) scale(${k})`;
+
+      // 1. логотип проявляется из размытия, потом встаёт на своё место
+      const T = OPEN + 850;
+      move(logo, [
+        { opacity: 0, filter: "blur(16px)", transform: at(big * 1.35), easing: soft },
+        { opacity: 1, filter: "blur(0px)", transform: at(big), offset: 1000 / T },
+        { opacity: 1, filter: "blur(0px)", transform: at(big), offset: OPEN / T, easing: glide },
+        { opacity: 1, filter: "blur(0px)", transform: at(1, 0, 0) },
+      ], { duration: T });
+      move(box.querySelector(".opening__glow"), [
+        { opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.15)", offset: .5 }, { opacity: 0, transform: "scale(1.5)" },
+      ], { duration: OPEN + 500, easing: "ease-in-out" });
+
+      // 2. темнота расходится, видео чуть отъезжает, текст появляется по очереди
+      move(box.querySelector(".opening__dark"), [{ opacity: 1 }, { opacity: 0 }], { duration: 1100, delay: OPEN, easing: glide });
+      move(document.querySelector(".hero__video"), [{ transform: "scale(1.14)" }, { transform: "none" }], { duration: 2000, delay: OPEN, easing: soft });
+      const texts = [document.querySelector(".hero h1"), ...document.querySelectorAll(".socials .glass"), document.querySelector(".bio"), document.querySelector(".building")];
+      texts.forEach((el, i) => move(el, [
+        { opacity: 0, filter: "blur(10px)", transform: "translateY(18px)" }, { opacity: 1, filter: "blur(0px)", transform: "none" },
+      ], { duration: 800, delay: OPEN + 560 + i * 55, easing: soft }));
+
+      // 3. иконки вылетают из логотипа, плывут по дуге и садятся каждая в свою кнопку
+      const rx = Math.min(190, W * .37), ry = Math.min(118, W * .3);
+      pills.forEach((pill, i) => {
+        const { slot, t } = slots[i];
+        const icon = document.createElement("div");
+        icon.className = "opening__icon";
+        icon.append(slot.cloneNode(true));
+        box.append(icon);
+        const start = 450 + i * 110, fly = OPEN + 300 + i * 120, end = fly + 850, long = end - start;
+        const a0 = (-158 + i * 38) * Math.PI / 180;
+        const orbit = ms => { const a = a0 + .32 * (ms / long); return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; };
+        const frames = [];
+        const N = 60, out = 750;
+        const [fx, fy] = orbit(fly - start), tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+        for (let n = 0; n <= N; n++) {
+          const ms = long * n / N;
+          let x, y, k, o = 1;
+          if (ms < fly - start) {
+            const e = 1 - Math.pow(1 - Math.min(1, ms / out), 4), [ox, oy] = orbit(ms);
+            x = cx + (ox - cx) * e; y = cy + (oy - cy) * e; k = .3 + .7 * e; o = Math.min(1, ms / 220);
+          } else {
+            const q = (ms - (fly - start)) / 850, e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+            const bend = Math.sin(Math.PI * e) * (i < 2 ? -46 : 46);      // летит не по прямой, а по дуге
+            x = fx + (tx - fx) * e + bend; y = fy + (ty - fy) * e; k = 1 + (t.width / 24 - 1) * e;
+          }
+          frames.push({ transform: `translate(${x}px, ${y}px) scale(${k})`, opacity: o });
+        }
+        const a = move(icon, frames, { duration: long, delay: start });
+        move(icon, [{}, {}], { duration: 1, delay: end - 260 }).finished.then(() => icon.classList.add("landing")).catch(() => {});
+        a.finished.then(() => { slot.classList.add("landed"); icon.remove(); wink(pill, 60); }).catch(() => {});
+      });
+
+      // прокрутка, касание или клавиша сразу пропускают заставку
+      const skip = () => anims.forEach(a => a.finish());
+      const events = ["pointerdown", "wheel", "touchmove", "keydown"];
+      events.forEach(e => addEventListener(e, skip, { once: true, passive: true }));
+      await Promise.all(anims.map(a => a.finished)).catch(() => {});
+      events.forEach(e => removeEventListener(e, skip));
+      root.classList.remove("opening-on");
+      anims.forEach(a => a.cancel());
+      box.remove();
+    })();
 
     /* Страховка: запускаем фоновые ролики, если браузер их приостановил */
     const playAll = () => document.querySelectorAll("video[autoplay]").forEach(v => v.play().catch(() => {}));
