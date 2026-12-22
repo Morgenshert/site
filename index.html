@@ -217,25 +217,24 @@
     a.glass:hover { transform: translateY(-2px); filter: brightness(1.25); }
 
     /* ================= HERO ================= */
-    .hero {                          /* первый экран: видео во весь экран, текст внизу, как титры */
+    .hero {                          /* первый экран: видео во весь экран, текст по центру */
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: center;
       min-height: 100vh;
       min-height: 100svh;
-      padding: 150px 16px clamp(28px, 5vh, 56px);
+      padding: 24px 16px clamp(40px, 7vh, 72px);
       text-align: center;
     }
     .hero__video, .hero__shade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
     .hero__video { object-fit: cover; }
-    .hero__shade {                   /* лёгкая виньетка и плавный уход в чёрный снизу */
+    .hero__shade {                   /* виньетка: края тёмные, центр светлее, снизу уход в чёрный */
       background:
-        linear-gradient(to bottom, rgba(6,6,5,.68) 0%, rgba(6,6,5,.3) 13%, rgba(6,6,5,0) 27%, rgba(6,6,5,0) 36%, rgba(6,6,5,.62) 60%, rgba(6,6,5,.9) 82%, var(--bg) 100%),
-        radial-gradient(ellipse 85% 90% at 50% 40%, transparent 45%, rgba(6,6,5,.6) 100%);
+        linear-gradient(to bottom, rgba(6,6,5,.35) 0%, rgba(6,6,5,0) 25%, rgba(6,6,5,0) 55%, rgba(6,6,5,.7) 84%, var(--bg) 100%),
+        radial-gradient(ellipse 72% 78% at 50% 44%, rgba(6,6,5,.34) 0%, rgba(6,6,5,.56) 55%, rgba(6,6,5,.95) 100%);
     }
-    .hero .logo { position: absolute; top: clamp(4px, 2vh, 24px); left: 50%; transform: translateX(-50%); margin: 0; }
     .hero__inner { width: 100%; max-width: 1140px; }
     .hero h1, .follow__title, .stat__num {   /* буквы светлые сверху и темнее снизу */
       background: linear-gradient(#fff 32%, #a3a19d 92%);
@@ -244,6 +243,7 @@
       color: transparent;
     }
     .hero h1 {
+      background-image: linear-gradient(#fff 45%, #cfcdc8 95%);   /* светлее, чтобы читалось на видео */
       font-weight: 500;
       font-size: clamp(38px, 4.9vw, 70px);
       line-height: 1.06;
@@ -366,7 +366,7 @@
     .secret {
       position: absolute;
       z-index: 5;
-      bottom: calc(100% + 8px);      /* открывается вверх, чтобы всегда было на экране */
+      top: calc(100% + 8px);
       right: -122px;
       width: 330px;
       padding: 18px;
@@ -378,10 +378,11 @@
       line-height: 1.35;
       visibility: hidden;
       opacity: 0;
-      transform: translateY(6px) scale(.97);
-      transform-origin: 50% 100%;
+      transform: translateY(-6px) scale(.97);
+      transform-origin: 50% 0;
       transition: opacity .2s, transform .3s cubic-bezier(.2,.8,.2,1), visibility .2s;
     }
+    .secret.up { top: auto; bottom: calc(100% + 8px); }   /* если снизу не хватает места */
     .secret.open { visibility: visible; opacity: 1; transform: none; }
     .secret small { display: block; margin-top: 3px; font-size: 14px; color: rgba(245,245,244,.55); }
     .secret b { font-weight: 500; }
@@ -683,9 +684,10 @@
       padding: clamp(72px, 9vw, 130px) 12px 0;
       text-align: center;
       font-weight: 500;
-      font-size: min(16.4vw, 236px);
+      font-size: min(13.4vw, 194px);         /* имя занимает около 3/4 ширины */
       line-height: 1.15;
       letter-spacing: -0.055em;
+      text-indent: -0.055em;         /* возвращаем центр после сжатия букв */
       white-space: nowrap;
       color: rgba(245, 245, 244, .11);
       user-select: none;
@@ -992,7 +994,7 @@
     (function () {
       const box = document.getElementById("secret");
       const btn = document.getElementById("moreBtn");
-      const toggle = open => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+      const toggle = open => { if (open) box.classList.toggle("up", btn.getBoundingClientRect().bottom + box.offsetHeight + 16 > innerHeight); box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
       btn.addEventListener("click", () => toggle(!box.classList.contains("open")));
       document.getElementById("secretClose").addEventListener("click", () => { toggle(false); btn.focus(); });
       document.addEventListener("click", e => { if (!box.contains(e.target) && !btn.contains(e.target)) toggle(false); });
