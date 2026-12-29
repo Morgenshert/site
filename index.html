@@ -784,6 +784,31 @@
     .follow__btn:hover { transform: translate(-50%, calc(50% - 2px)); background: #f2f2f2; }
     .follow__btn svg { width: 20px; height: 20px; }
 
+    /* Карточка Telegram: видео сверху, под ним три причины подписаться и кнопка */
+    .follow__box { padding: 0; text-align: left; background: #111110; border: 1px solid rgba(255,255,255,.09); }
+    .follow__box::after { display: none; }
+    .follow__box video { position: static; display: block; height: auto; aspect-ratio: 16 / 9; }
+    .follow__body { padding: 30px 32px 32px; }
+    .follow__title { font-size: clamp(27px, 5vw, 42px); line-height: 1.1; text-shadow: none; }
+    .follow__text { max-width: none; margin: 8px 0 20px; font-size: 17px; color: rgba(255,255,255,.65); }
+    .why { list-style: none; display: grid; gap: 8px; margin-bottom: 24px; }
+    .why li { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; background: #1a1a19; color: rgba(255,255,255,.7); font-size: 17px; line-height: 1.4; }
+    .why b { color: #fff; font-weight: 600; }
+    .why em { font-style: normal; font-size: 13px; color: #fff; background: rgba(255,255,255,.14); border-radius: 99px; padding: 2px 9px; margin-left: 4px; }
+    /* объёмные иконки (готовые картинки), свечение своего цвета снизу */
+    .why img { flex: none; width: 50px; height: 50px; border-radius: 14px; box-shadow: 0 6px 16px -2px rgb(var(--g) / .3); }
+    .i-book { --g: 255 130 10; }
+    .i-ai { --g: 120 95 255; }
+    .i-clap { --g: 240 60 30; }
+    .i-music { --g: 20 200 90; }
+    .i-cap { --g: 240 220 200; }
+    .follow__btn { position: relative; left: auto; transform: none; display: flex; justify-content: center; padding: 17px; box-shadow: none; }
+    .follow__btn:hover { transform: translateY(-2px); }
+
+    .stats__note, .stats__note * { font-family: inherit; letter-spacing: 0; }
+    .stats__note { font-size: 16px; }
+    .stat__num { font-variant-numeric: proportional-nums; }
+
     /* Крупное имя-подложка в конце страницы */
     .backdrop {
       padding: clamp(72px, 9vw, 130px) 12px 0;
@@ -863,7 +888,12 @@
     @media (max-width: 600px) {
       .stroke { width: 5.6em; transform: translateX(.35em); margin-top: 0; }
     }
-    @media (max-width: 480px) {
+    /* Телефон: текст первого экрана внизу, чтобы не закрывал лицо */
+    @media (max-width: 600px) {
+      .hero { justify-content: flex-end; padding-bottom: 56px; }
+      .follow__body { padding: 24px 18px 18px; }
+      .why li { padding: 14px; font-size: 16px; }
+      .follow__btn { padding: 16px; font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .scroll-hint { animation: none; }
@@ -918,7 +948,7 @@
       <!-- Проекты: кнопка MotionPulse и окошко с секретным проектом -->
       <div class="building">
         <span class="building__label">Строю</span>
-        <a class="pill glass" href="https://themotionpulse.com/?utm_source=antonizotov&amp;utm_medium=site&amp;utm_campaign=personal_site&amp;utm_content=site_first_screen" target="_blank" rel="noopener"><span class="mp"><img src="https://themotionpulse.com/cdn/shop/files/MP_Without_Background-10_11.png?crop=center&amp;height=64&amp;width=64" alt=""></span>MotionPulse</a>
+        <a class="pill glass" href="https://themotionpulse.com/?utm_source=antonizotov&amp;utm_medium=site&amp;utm_campaign=personal_site&amp;utm_content=site_first_screen" target="_blank" rel="noopener"><span class="mp"><img src="mp.png" alt=""></span>MotionPulse</a>
         <button class="more" id="moreBtn" type="button" aria-expanded="false" aria-controls="secret"><span>+ ещё 1 проект</span></button>
         <div class="secret" id="secret" role="group" aria-label="Ещё 1 проект">
           <div class="secret__head">
@@ -931,21 +961,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ================= ОСТАЛЬНОЕ — В TELEGRAM ================= -->
-  <section class="follow">
-    <div class="follow__card" id="followCard">
-      <div class="follow__box">
-        <video class="follow__video" src="telegram.mp4" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
-        <h2 class="follow__title">Остальное –<br>в Telegram</h2>
-        <p class="follow__text">Про жизнь и развитие моих проектов – то, что не влезает в Instagram.</p>
-      </div>
-      <a class="follow__btn" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5 2.5 10.8l7 2.7m12-10L18 20.5l-8.5-7m12-10-12 10m0 0V19l3.2-3.3"/></svg>
-        Перейти в Telegram
-      </a>
     </div>
   </section>
 
@@ -968,8 +983,31 @@
       </div>
     </div>
   </div>
-  <div class="stats__note"><span class="live-dot"></span><span>данные магазина <a href="https://themotionpulse.com/?utm_source=antonizotov&amp;utm_medium=site&amp;utm_campaign=personal_site&amp;utm_content=site_numbers" target="_blank" rel="noopener">MotionPulse</a></span></div>
+  <div class="stats__note"><span class="live-dot"></span><span>Цифры моего магазина <a href="https://themotionpulse.com/?utm_source=antonizotov&amp;utm_medium=site&amp;utm_campaign=personal_site&amp;utm_content=site_numbers" target="_blank" rel="noopener">MotionPulse</a></span></div>
   </section>
+
+  <!-- ================= ОСТАЛЬНОЕ — В TELEGRAM ================= -->
+  <section class="follow">
+    <div class="follow__card" id="followCard">
+      <div class="follow__box">
+        <video class="follow__video" src="telegram.mp4" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+        <div class="follow__body">
+        <h2 class="follow__title">Остальное – в&nbsp;Telegram</h2>
+        <p class="follow__text">Подпишись, там будет:</p>
+        <ul class="why">
+          <li><img class="i-book" src="i-book.webp" width="50" height="50" alt=""><span><b>Дневник бизнеса:</b> сколько заказов, во&nbsp;что обходится реклама и&nbsp;где ошибся.</span></li>
+          <li><img class="i-ai" src="i-ai.webp" width="50" height="50" alt=""><span><b>ИИ в&nbsp;работе:</b> как собираю с&nbsp;ним ролики и&nbsp;плагины.</span></li>
+          <li><img class="i-cap" src="i-cap.webp" width="50" height="50" alt=""><span><b>Мини-курс</b> <em>скоро</em><br>Как открыть магазин цифровых продуктов на&nbsp;весь мир. Старт объявлю в&nbsp;канале.</span></li>
+        </ul>
+      <a class="follow__btn" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5 2.5 10.8l7 2.7m12-10L18 20.5l-8.5-7m12-10-12 10m0 0V19l3.2-3.3"/></svg>
+        Перейти в Telegram
+      </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
 
   <div class="backdrop" aria-hidden="true">Anton Izotov</div>
   <footer class="copyright">© 2026 · antonizotov.com<span class="copyright__dot"> · </span><a href="privacy.html">Политика конфиденциальности</a></footer>
