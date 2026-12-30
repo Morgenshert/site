@@ -1472,5 +1472,21 @@
     clips.forEach(v => watch.observe(v));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) playAll(); });
   </script>
+  <!-- Счётчик посещений GoatCounter, без cookie. Статистика: izotovvo.goatcounter.com. Про него написано в privacy.html -->
+  <script>
+    /* Русскую и английскую версии считаем отдельно: в английской нет кнопки Telegram */
+    window.goatcounter = { path: () => document.documentElement.lang === "en" ? "/en" : "/" };
+
+    /* Нажатия на ссылки: куда нажали и в каком месте страницы */
+    document.addEventListener("click", e => {
+      const link = e.target.closest && e.target.closest('a[href^="http"]');
+      if (!link || !window.goatcounter.count) return;
+      const where = { "t.me": "Telegram", "www.instagram.com": "Instagram", "themotionpulse.com": "MotionPulse" }[link.hostname];
+      if (!where) return;
+      const place = link.closest(".hero") ? "первый экран" : link.closest(".follow") ? "карточка" : "цифры";
+      window.goatcounter.count({ path: "Нажатие: " + where + ", " + place, title: "Нажатие на ссылку", event: true });
+    });
+  </script>
+  <script data-goatcounter="https://izotovvo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
