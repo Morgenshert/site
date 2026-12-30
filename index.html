@@ -1033,6 +1033,7 @@
         const v = document.querySelector(".hero__video");
         const vertical = matchMedia("(max-aspect-ratio: 4/5)").matches;
         v.poster = vertical ? "poster-mobile.jpg?v=4" : "poster.jpg?v=3";
+        if (document.documentElement.classList.contains("film-on")) { v.autoplay = false; v.dataset.play = ""; v.preload = "none"; }   // сначала фото для плёнки, видео докачается, пока она идёт
         v.src = vertical ? "video-mobile.mp4?v=4" : "video.mp4?v=3";
       })();
     </script>
@@ -1079,14 +1080,14 @@
   <!-- Цифры берутся из stats.json, который раз в час обновляется из Shopify -->
   <div class="stats" id="stats">
     <div class="stat">
-      <video class="stat__icon stat__video" src="orders.mp4" poster="orders-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+      <video class="stat__icon stat__video" src="orders.mp4" poster="orders-poster.jpg" data-play muted loop playsinline preload="none" aria-hidden="true"></video>
       <div class="stat__text">
         <span class="stat__num" data-key="orders">0</span>
         <span class="stat__label">заказов</span>
       </div>
     </div>
     <div class="stat">
-      <video class="stat__icon stat__video stat__globe" src="globe.mp4" poster="globe-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+      <video class="stat__icon stat__video stat__globe" src="globe.mp4" poster="globe-poster.jpg" data-play muted loop playsinline preload="none" aria-hidden="true"></video>
       <div class="stat__text">
         <span class="stat__num" data-key="countries">0</span>
         <span class="stat__label">стран</span>
@@ -1108,7 +1109,7 @@
         <ul class="why">
           <li><img class="i-book" src="i-book.webp" width="50" height="50" alt=""><span>Мой честный <b>дневник</b> о&nbsp;бизнесе и&nbsp;жизни: что получилось, а&nbsp;где&nbsp;ошибся.</span></li>
           <li><img class="i-ai" src="i-ai.webp" width="50" height="50" alt=""><span>Как я&nbsp;работаю <b>вместе с&nbsp;ИИ</b>: что&nbsp;делаю сам, а&nbsp;что&nbsp;отдаю&nbsp;ему.</span></li>
-          <li><img class="i-cap" src="i-cap.webp" width="50" height="50" alt=""><span>Мой <b>мини-курс</b> о&nbsp;том, как открыть магазин цифровых продуктов на&nbsp;весь&nbsp;мир. <em>скоро</em></span></li>
+          <li><img class="i-cap" src="i-cap.webp" loading="lazy" width="50" height="50" alt=""><span>Мой <b>мини-курс</b> о&nbsp;том, как открыть магазин цифровых продуктов на&nbsp;весь&nbsp;мир. <em>скоро</em></span></li>
         </ul>
       <a class="follow__btn" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5 2.5 10.8l7 2.7m12-10L18 20.5l-8.5-7m12-10-12 10m0 0V19l3.2-3.3"/></svg>
@@ -1448,7 +1449,7 @@
       const wide = cross + edge * 2, fw = tall ? cross : size(0), fh = tall ? size(0) : cross;
       const put = (el, x, y, w, h) => { Object.assign(el.style, tall ? { left: y + "px", top: x + "px", width: h + "px", height: w + "px" } : { left: x + "px", top: y + "px", width: w + "px", height: h + "px" }); strip.append(el); };
       Object.assign(strip.style, tall ? { width: wide + "px", height: long + "px" } : { width: long + "px", height: wide + "px" });
-      const pics = order.map((n, i) => { const im = new Image(); im.alt = ""; im.src = n ? `foto${n}.webp` : "poster.jpg?v=3"; im.style.objectPosition = `50% ${focusY[n] ?? 50}%`; im.style.borderRadius = round + "px"; put(im, at[i], edge, size(n), cross); return im; });
+      const pics = order.map((n, i) => { const im = new Image(); im.alt = ""; im.fetchPriority = "high"; im.src = n ? `foto${n}.webp` : "poster.jpg?v=3"; im.style.objectPosition = `50% ${focusY[n] ?? 50}%`; im.style.borderRadius = round + "px"; put(im, at[i], edge, size(n), cross); return im; });
       const add = (tag, x, y, w, h) => { const el = document.createElement(tag); put(el, x, y, w, h); return el; };
       const margin = cross * .078, holeLong = cross * .087, holeWide = cross * .121;               // поле с номерами, дырочка вдоль и поперёк плёнки
       for (let x = cross * .05; x < long - holeLong; x += cross * .196) for (const y of [margin, wide - margin - holeWide]) add("i", x, y, holeLong, holeWide).style.borderRadius = cross * .023 + "px";
@@ -1491,6 +1492,7 @@
         Promise.all([document.fonts ? document.fonts.ready : 0, last.decode(), ...pics.map(p => p.decode())]).then(() => true, () => false),
         new Promise(ok => setTimeout(ok, Math.max(600, LIMIT - performance.now()), false)),
       ]);
+      hero.preload = "auto"; hero.load();
       if (!ready) {
         try { localStorage.removeItem("film"); } catch (e) {}          // покажем в следующий раз, когда фото уже скачаны
         const melt = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "both", easing: "ease-in-out" });
