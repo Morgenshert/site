@@ -22,7 +22,8 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
-    /* Язык сайта: берём из настроек телефона или компьютера. Русский и языки СНГ видят русскую версию, остальные английскую.
+    /* Язык сайта: берём из настроек телефона или компьютера, VPN на него не влияет. Русскую версию видят те, у кого есть русский
+       или другой язык СНГ, и те, у кого часы стоят на России или соседних странах, даже если телефон на английском. Остальные английскую.
        Если человек сам нажал RU / EN, помним его выбор. Ссылка с ?lang=en или ?lang=ru открывает нужную версию. */
     (function () {
       const cis = ["ru", "uk", "be", "kk", "ky", "uz", "tg", "hy", "az", "tk"];
@@ -32,7 +33,10 @@
       try { saved = localStorage.getItem("lang"); } catch (e) {}
       const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ru"];
       const bot = /bot|crawl|spider|yandeximages/i.test(navigator.userAgent);   // поисковикам показываем основную, русскую
-      const auto = bot || langs.some(l => cis.includes(l.toLowerCase().split("-")[0])) ? "ru" : "en";
+      let zone = "";
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+      const home = /^(Europe\/(Moscow|Kaliningrad|Simferopol|Volgograd|Kirov|Astrakhan|Saratov|Ulyanovsk|Samara|Minsk)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr|Almaty|Qyzylorda|Qostanay|Aqtobe|Aqtau|Atyrau|Oral|Bishkek|Tashkent|Samarkand|Dushanbe|Ashgabat|Yerevan|Baku))$/.test(zone);
+      const auto = bot || home || langs.some(l => cis.includes(l.toLowerCase().split("-")[0])) ? "ru" : "en";
       document.documentElement.lang = ok(asked) ? asked : ok(saved) ? saved : auto;
       document.documentElement.classList.add("lang-wait");
     })();

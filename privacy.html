@@ -41,14 +41,17 @@
   </style>
   <style>html[lang="en"] .ru, html[lang="ru"] .en { display: none; }</style>
   <script>
-    /* Язык: из ссылки, иначе прошлый выбор, иначе язык устройства. Правила те же, что на главной */
+    /* Язык: из ссылки, иначе прошлый выбор, иначе язык и часовой пояс устройства. Правила те же, что на главной */
     (function () {
       const cis = ["ru", "uk", "be", "kk", "ky", "uz", "tg", "hy", "az", "tk"], ok = l => l === "ru" || l === "en";
       const asked = new URLSearchParams(location.search).get("lang");
       let saved = null;
       try { saved = localStorage.getItem("lang"); } catch (e) {}
       const langs = navigator.languages && navigator.languages.length ? navigator.languages : ["ru"];
-      const lang = ok(asked) ? asked : ok(saved) ? saved : langs.some(l => cis.includes(l.toLowerCase().split("-")[0])) ? "ru" : "en";
+      let zone = "";
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+      const home = /^(Europe\/(Moscow|Kaliningrad|Simferopol|Volgograd|Kirov|Astrakhan|Saratov|Ulyanovsk|Samara|Minsk)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr|Almaty|Qyzylorda|Qostanay|Aqtobe|Aqtau|Atyrau|Oral|Bishkek|Tashkent|Samarkand|Dushanbe|Ashgabat|Yerevan|Baku))$/.test(zone);
+      const lang = ok(asked) ? asked : ok(saved) ? saved : home || langs.some(l => cis.includes(l.toLowerCase().split("-")[0])) ? "ru" : "en";
       document.documentElement.lang = lang;
       if (lang === "en") document.title = "Privacy policy – Anton Izotov";
     })();
