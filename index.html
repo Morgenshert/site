@@ -18,6 +18,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
   <script>
+    /* Язык сайта: берём из настроек телефона или компьютера. Русский и языки СНГ видят русскую версию, остальные английскую.
+       Если человек сам нажал RU / EN, помним его выбор. Ссылка с ?lang=en или ?lang=ru открывает нужную версию. */
+    (function () {
+      const cis = ["ru", "uk", "be", "kk", "ky", "uz", "tg", "hy", "az", "tk"];
+      const ok = l => l === "ru" || l === "en";
+      const asked = new URLSearchParams(location.search).get("lang");
+      let saved = null;
+      try { saved = localStorage.getItem("lang"); } catch (e) {}
+      const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ru"];
+      const bot = /bot|crawl|spider|yandeximages/i.test(navigator.userAgent);   // поисковикам показываем основную, русскую
+      const auto = bot || langs.some(l => cis.includes(l.toLowerCase().split("-")[0])) ? "ru" : "en";
+      document.documentElement.lang = ok(asked) ? asked : ok(saved) ? saved : auto;
+      document.documentElement.classList.add("lang-wait");
+    })();
+  </script>
+  <script>
     /* Заставка при открытии. Не показываем, если человек вернулся назад, пришёл с другой страницы этого сайта или просит меньше движения */
     (function () {
       const nav = performance.getEntriesByType("navigation")[0];
@@ -750,6 +766,7 @@
       padding: 18px 34px;
       border-radius: 999px;
       overflow: hidden;              /* блик не выходит за края кнопки */
+      isolation: isolate;
       background: #fff;
       color: #000;
       font-weight: 600;
@@ -768,6 +785,7 @@
       width: 45%;
       pointer-events: none;
       background: linear-gradient(105deg, transparent 15%, rgba(255,154,60,.28) 36%, rgba(255,214,160,.9) 50%, rgba(255,154,60,.28) 64%, transparent 85%);   /* тёплый оранжевый блик */
+      mix-blend-mode: multiply;      /* окрашивает только белое, надпись остаётся чёрной */
       transform: translateX(-160%) skewX(-12deg);
       animation: btnShine 4s ease-in-out 1.5s infinite;
     }
@@ -821,9 +839,28 @@
       -webkit-user-select: none;
     }
 
+    /* Буквы как у Джейми Роббинса: сверху белые, книзу темнеют и уходят в фон. Каждая строка отдельно */
+    .hero h1 { background: none; padding-bottom: 0; }
+    .hero h1 span, .follow__title, .stat__num {
+      background: linear-gradient(#fff 30%, rgba(245, 245, 244, .42) 92%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding-bottom: .14em; margin-bottom: -.14em;   /* место для хвостов букв */
+    }
+    .hero h1 { margin-bottom: .12em; }
+
     /* Описание: на широком экране каждая мысль на своей строке */
     .bio i { font-style: normal; }
     @media (min-width: 601px) { .hero .bio { max-width: none; } .bio span { display: block; } }
+
+    /* Язык: пока текст не подставлен, страницу не показываем; кнопка справа сверху */
+    .lang-wait body { visibility: hidden; }
+    html[lang="en"] .only-ru, html[lang="ru"] .only-en { display: none !important; }
+    .lang { position: absolute; z-index: 2; top: 10px; right: 14px; min-width: 44px; height: 44px; padding: 0 10px; border: 0; background: none; font: 500 15px/1 inherit; font-family: inherit; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); cursor: pointer; transition: color .2s; }
+    .lang:hover { color: #fff; }
+    .has-cursor .lang { cursor: none; }
+    @media (max-width: 600px) { .lang { right: 4px; } }
+    @media (max-width: 374px) { .now.now { left: 18px; text-align: left; } }
 
     /* Где я сейчас и сколько там времени */
     .now { position: absolute; z-index: 1; top: 22px; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -941,6 +978,7 @@
         v.src = vertical ? "video-mobile.mp4?v=4" : "video.mp4?v=3";
       })();
     </script>
+    <button class="lang" id="langBtn" type="button"></button>
     <p class="now"><span>Привет! Сейчас я <b id="nowCity">в&nbsp;Москве</b>, <b id="nowTime"></b></span></p>
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
@@ -948,7 +986,7 @@
       <h1><span>Строю цифровые бренды</span> <span>на&nbsp;весь мир.</span></h1>
 
       <nav class="socials" aria-label="Соцсети">
-        <a class="glass" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener" aria-label="Telegram">
+        <a class="glass only-ru" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener" aria-label="Telegram">
           <svg class="tg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aa5e6"/><path class="plane" fill="#fff" d="m5 11.8 12.2-4.9c.6-.2 1.1.2.9 1l-2 9.700c-.2.7-.6.900-1.200.500l-3-2.200-1.500 1.400c-.3.3-.5.3-.6-.2l-1-3.400-3.600-1.100c-.7-.2-.7-.600-.2-.8z"/></svg>@izotovvo</a>
         <a class="glass" href="https://www.instagram.com/izotovvo/" target="_blank" rel="noopener" aria-label="Instagram">
           <svg class="ig" viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2.4"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffc14d"/><stop offset=".5" stop-color="#f5365c"/><stop offset="1" stop-color="#a03be0"/></linearGradient></defs><rect x="2.200" y="2.200" width="19.600" height="19.600" rx="6"/><circle class="lens" cx="12" cy="12" r="4.400"/><circle cx="17.400" cy="6.600" r=".4"/></svg>@izotovvo</a>
@@ -1006,17 +1044,31 @@
       <div class="follow__box">
         <video class="follow__video" src="telegram.mp4?v=3" poster="telegram-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
         <div class="follow__body">
+        <div class="only-ru">
         <h2 class="follow__title">Остальное – в&nbsp;Telegram</h2>
         <p class="follow__text">Подпишись, там будет:</p>
         <ul class="why">
-          <li><img class="i-book" src="i-book.webp" width="50" height="50" alt=""><span><b>Дневник бизнеса:</b> сколько заказов, во&nbsp;что обходится реклама и&nbsp;где ошибся.</span></li>
-          <li><img class="i-ai" src="i-ai.webp" width="50" height="50" alt=""><span><b>ИИ в&nbsp;работе:</b> как собираю с&nbsp;ним ролики и&nbsp;плагины.</span></li>
-          <li><img class="i-cap" src="i-cap.webp" width="50" height="50" alt=""><span><b>Мини-курс</b> <em>скоро</em><br>Как открыть магазин цифровых продуктов на&nbsp;весь мир. Старт объявлю в&nbsp;канале.</span></li>
+          <li><img class="i-book" src="i-book.webp" width="50" height="50" alt=""><span>Мой честный <b>дневник</b> о&nbsp;бизнесе и&nbsp;жизни: что получилось, а&nbsp;где&nbsp;ошибся.</span></li>
+          <li><img class="i-ai" src="i-ai.webp" width="50" height="50" alt=""><span>Как я&nbsp;работаю <b>вместе с&nbsp;ИИ</b>: от&nbsp;роликов до&nbsp;собственных плагинов.</span></li>
+          <li><img class="i-cap" src="i-cap.webp" width="50" height="50" alt=""><span>Мой <b>мини-курс</b> о&nbsp;том, как открыть магазин цифровых продуктов на&nbsp;весь&nbsp;мир. <em>скоро</em></span></li>
         </ul>
       <a class="follow__btn" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5 2.5 10.8l7 2.7m12-10L18 20.5l-8.5-7m12-10-12 10m0 0V19l3.2-3.3"/></svg>
         Перейти в Telegram
       </a>
+        </div>
+        <div class="only-en">
+        <h2 class="follow__title">The rest is on&nbsp;Instagram</h2>
+        <p class="follow__text">Follow me to&nbsp;see:</p>
+        <ul class="why">
+          <li><img class="i-book" src="i-book.webp" width="50" height="50" alt=""><span>My honest <b>diary</b> of&nbsp;business and&nbsp;life: what worked and&nbsp;where I&nbsp;messed&nbsp;up.</span></li>
+          <li><img class="i-ai" src="i-ai.webp" width="50" height="50" alt=""><span>How I&nbsp;work <b>with&nbsp;AI</b>: from videos to&nbsp;my&nbsp;own plugins.</span></li>
+        </ul>
+      <a class="follow__btn" href="https://www.instagram.com/izotovvo/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.200"/><circle cx="17" cy="7" r=".5"/></svg>
+        Open Instagram
+      </a>
+        </div>
         </div>
       </div>
     </div>
@@ -1028,6 +1080,47 @@
 
   <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path stroke="#0b0b0b" stroke-width="1.600" stroke-linejoin="round" d="M3 3 20 10l-7.200 2.800L10 20z"/></svg></div>
 
+  <script>
+    /* ======================= АНГЛИЙСКАЯ ВЕРСИЯ =======================
+       Слева место на странице, справа английский текст. Русский берётся из самой страницы. */
+    const english = {
+      ".now span": 'Hi! I’m in&nbsp;<b id="nowCity"></b> now, <b id="nowTime"></b>',
+      ".hero h1": '<span>I&nbsp;build digital brands</span> <span>for&nbsp;the&nbsp;whole world.</span>',
+      ".bio": '<span>Dropped out of&nbsp;school at&nbsp;17 and moved to&nbsp;Moscow with no&nbsp;money.</span> <span>Now people in&nbsp;<i id="bioCountries">111</i>&nbsp;countries buy my&nbsp;products.</span> <span>I&nbsp;film my&nbsp;life like a&nbsp;movie, keep learning and share the&nbsp;whole journey.</span>',
+      ".building__label": "Building",
+      ".more span": "+ 1 more project",
+      ".secret__head b": "+ 1 more project",
+      ".secret__head small": "Instagram will know first",
+      ".secret__item b": "AI tool for video.",
+      ".secret__item small": "Top secret",
+      '[data-key="orders"] + .stat__label': "orders",
+      '[data-key="countries"] + .stat__label': "countries",
+      ".stats__note > span:last-child": 'Live numbers from my store <a href="https://themotionpulse.com/?utm_source=antonizotov&amp;utm_medium=site&amp;utm_campaign=personal_site&amp;utm_content=site_numbers" target="_blank" rel="noopener">MotionPulse</a>',
+      ".copyright a": "Privacy policy",
+    };
+    const russian = {}, onLang = [];
+    const isEn = () => document.documentElement.lang === "en";
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      for (const place in english) {
+        const el = document.querySelector(place);
+        if (!el) continue;
+        russian[place] ??= el.innerHTML;
+        el.innerHTML = isEn() ? english[place] : russian[place];
+      }
+      document.title = isEn() ? "Anton Izotov" : "Антон Изотов";
+      const btn = document.getElementById("langBtn");
+      btn.textContent = isEn() ? "RU" : "EN";
+      btn.setAttribute("aria-label", isEn() ? "Русская версия" : "English version");
+      onLang.forEach(f => f());
+    }
+    setLang(document.documentElement.lang);
+    document.documentElement.classList.remove("lang-wait");
+    document.getElementById("langBtn").addEventListener("click", () => {
+      setLang(isEn() ? "ru" : "en");
+      try { localStorage.setItem("lang", document.documentElement.lang); } catch (e) {}
+    });
+  </script>
   <script>
     /* ======================= НАСТРОЙКИ ======================= */
 
@@ -1042,15 +1135,15 @@
       { image: "", emoji: "🌍", color: "#d4f5df" },
     ];
 
-    // Где я сейчас: строка сверху страницы. При переезде поменять город и часовой пояс (например "в Токио", "Asia/Tokyo").
-    const nowPlace = { city: "в Москве", zone: "Europe/Moscow" };
+    // Где я сейчас: строка сверху страницы. При переезде поменять город на двух языках и часовой пояс (например "в Токио", "Tokyo", "Asia/Tokyo").
+    const nowPlace = { city: "в Москве", cityEn: "Moscow", zone: "Europe/Moscow" };
     (function () {
-      const time = document.getElementById("nowTime");
-      document.getElementById("nowCity").textContent = nowPlace.city.replace(" ", "\u00a0");
-      const tick = () => {
-        time.textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: nowPlace.zone });
-        setTimeout(tick, 60000 - Date.now() % 60000 + 50);
+      const show = () => {
+        document.getElementById("nowCity").textContent = isEn() ? nowPlace.cityEn : nowPlace.city.replace(" ", "\u00a0");
+        document.getElementById("nowTime").textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: nowPlace.zone });
       };
+      const tick = () => { show(); setTimeout(tick, 60000 - Date.now() % 60000 + 50); };
+      onLang.push(show);
       tick();
     })();
 
@@ -1198,7 +1291,7 @@
       const step = now => {
         const t = Math.min(1, (now - start) / dur);
         const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = Math.round(to * eased).toLocaleString("ru-RU");
+        el.textContent = Math.round(to * eased).toLocaleString(isEn() ? "en-US" : "ru-RU");
         if (t < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -1208,12 +1301,20 @@
       .then(r => r.ok ? r.json() : statsFallback)
       .catch(() => statsFallback);
 
-    statsLoaded.then(d => { if (d.countries) document.getElementById("bioCountries").textContent = d.countries; });   // число стран в описании
+    const bioCount = () => statsLoaded.then(d => { if (d.countries) document.getElementById("bioCountries").textContent = d.countries; });
+    bioCount();
+    onLang.push(bioCount, () => { if (statsShown) runStats(); });   // число стран в описании
     const statsEl = document.getElementById("stats");
+    // 1 заказ, 2 заказа, 5 заказов
+    const words = { orders: ["заказ", "заказа", "заказов"], countries: ["страна", "страны", "стран"] };
+    const plural = (n, w) => w[n % 10 === 1 && n % 100 !== 11 ? 0 : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 1 : 2];
+    let statsShown = false;
     const runStats = () => statsLoaded.then(data => {
+      statsShown = true;
       statsEl.querySelectorAll("[data-key]").forEach(el => {
         const v = Number(data[el.dataset.key] ?? statsFallback[el.dataset.key]);
         countUp(el, v);
+        if (!isEn()) el.nextElementSibling.textContent = plural(v, words[el.dataset.key]);
       });
     });
 
@@ -1257,7 +1358,7 @@
       setTimeout(() => el.classList.add("play"), delay);
       setTimeout(() => el.classList.remove("play"), delay + 900);
     };
-    const pills = [...document.querySelectorAll(".socials .glass, .building .glass")];
+    const pills = [...document.querySelectorAll(".socials .glass, .building .glass")].filter(el => el.offsetWidth);   // без скрытых в этой версии
 
     /* ======================= ЗАСТАВКА ======================= */
     (async function () {
