@@ -820,6 +820,9 @@
       -webkit-user-select: none;
     }
 
+    /* Где я сейчас и сколько там времени */
+    .now { position: absolute; top: 22px; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); font-variant-numeric: tabular-nums; }
+
     @media (max-width: 480px) { .copyright__dot { display: block; height: 0; overflow: hidden; } }
     .copyright a { display: inline-block; padding: 10px 0; transition: color .2s; }
     .copyright a:hover { color: #fff; }
@@ -932,6 +935,7 @@
         v.src = vertical ? "video-mobile.mp4?v=4" : "video.mp4?v=3";
       })();
     </script>
+    <p class="now"><span class="live-dot"></span><span id="now"></span></p>
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
       <video class="logo" src="logo.mp4" autoplay muted loop playsinline aria-label="IZOTOVVO"></video>
@@ -1030,6 +1034,18 @@
       { image: "", emoji: "🎬", color: "#ffd9c7" },
       { image: "", emoji: "🌍", color: "#d4f5df" },
     ];
+
+    // Где я сейчас: строка сверху страницы. При переезде поменять город и часовой пояс (например "в Токио", "Asia/Tokyo").
+    const nowPlace = { city: "в Москве", zone: "Europe/Moscow" };
+    (function () {
+      const el = document.getElementById("now");
+      const tick = () => {
+        const t = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: nowPlace.zone });
+        el.textContent = `Привет! Сейчас я ${nowPlace.city}, здесь ${t}`;
+        setTimeout(tick, 60000 - Date.now() % 60000 + 50);
+      };
+      tick();
+    })();
 
     // Логотип, который падает по буквам. Буквы с индексом из accentFrom и дальше — акцентного цвета.
     const logoText = "MOTIONPULSE";
