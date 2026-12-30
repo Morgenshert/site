@@ -850,7 +850,6 @@
     .hero h1 { margin-bottom: .12em; }
 
     /* Описание: на широком экране каждая мысль на своей строке */
-    .bio i { font-style: normal; }
     @media (min-width: 601px) { .hero .bio { max-width: none; } .bio span { display: block; } }
 
     /* Язык: пока текст не подставлен, страницу не показываем; кнопка справа сверху */
@@ -995,7 +994,7 @@
           <svg class="yt" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.500" fill="#ff0033"/><path class="tri" fill="#fff" d="m10 8.500 6 3.500-6 3.500z"/></svg>@izotov_a</a> -->
       </nav>
 
-      <p class="bio"><span>В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без&nbsp;денег.</span> <span>Сейчас наши продукты покупают в&nbsp;<i id="bioCountries">111</i>&nbsp;странах.</span> <span>Снимаю свою жизнь как&nbsp;кино, продолжаю учиться и&nbsp;показываю весь&nbsp;путь.</span></p>
+      <p class="bio"><span>В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без&nbsp;денег.</span> <span>Снимаю свою жизнь как&nbsp;кино и&nbsp;показываю весь&nbsp;путь.</span></p>
 
       <!-- Проекты: кнопка MotionPulse и окошко с секретным проектом -->
       <div class="building">
@@ -1086,7 +1085,7 @@
     const english = {
       ".now span": 'Hi! I’m in&nbsp;<b id="nowCity"></b> now, <b id="nowTime"></b>',
       ".hero h1": '<span>I&nbsp;build digital brands</span> <span>for&nbsp;the&nbsp;whole world.</span>',
-      ".bio": '<span>Dropped out of&nbsp;school at&nbsp;17 and moved to&nbsp;Moscow with no&nbsp;money.</span> <span>Now people in&nbsp;<i id="bioCountries">111</i>&nbsp;countries buy our&nbsp;products.</span> <span>I&nbsp;film my&nbsp;life like a&nbsp;movie, keep learning and share the&nbsp;whole journey.</span>',
+      ".bio": '<span>Dropped out of&nbsp;school at&nbsp;17 and moved to&nbsp;Moscow with no&nbsp;money.</span> <span>Now I&nbsp;film my&nbsp;life like a&nbsp;movie and share the&nbsp;whole journey.</span>',
       ".building__label": "Building",
       ".more span": "+ 1 more project",
       ".secret__head b": "+ 1 more project",
@@ -1301,9 +1300,7 @@
       .then(r => r.ok ? r.json() : statsFallback)
       .catch(() => statsFallback);
 
-    const bioCount = () => statsLoaded.then(d => { if (d.countries) document.getElementById("bioCountries").textContent = d.countries; });
-    bioCount();
-    onLang.push(bioCount, () => { if (statsShown) runStats(); });   // число стран в описании
+    onLang.push(() => { if (statsShown) runStats(); });   // число стран в описании
     const statsEl = document.getElementById("stats");
     // 1 заказ, 2 заказа, 5 заказов
     const words = { orders: ["заказ", "заказа", "заказов"], countries: ["страна", "страны", "стран"] };
