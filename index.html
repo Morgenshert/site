@@ -341,10 +341,16 @@
     .film-on .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
     .film__gate, .film__strip, .film__last { position: absolute; left: 0; top: 0; }
     .film__gate { width: 100%; height: 100%; opacity: 0; }
-    .film__strip { transform-origin: 0 0; will-change: transform; background: #15110e; box-shadow: 0 0 0 1px rgba(255, 220, 180, .07), 0 0 90px rgba(255, 140, 60, .1); }
-    .film__strip img { position: absolute; object-fit: cover; border-radius: 5px; background: #0b0908; }
-    .film__strip i { position: absolute; background: rgba(255, 226, 190, .2); border-radius: 3px; }          /* дырочки по краям плёнки */
-    .film__strip small { position: absolute; font: 600 10px/1 inherit; font-family: inherit; letter-spacing: .08em; white-space: nowrap; color: #ff9a3c; opacity: .75; }
+    .film__strip { transform-origin: 0 0; will-change: transform; background-color: #2a201b; box-shadow: 0 0 80px rgba(255, 150, 80, .08); }
+    .film__strip img { position: absolute; object-fit: cover; background: #0b0908; }
+    .film__strip i { position: absolute; background: #080707; box-shadow: 0 0 0 1px rgba(255, 226, 200, .07), inset 0 2px 3px rgba(0, 0, 0, .9); }      /* дырочки вырезаны насквозь: сквозь них виден фон */
+    .film__strip small { position: absolute; display: flex; align-items: center; gap: .3em; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; color: #f3b04a; text-shadow: 0 0 5px rgba(240, 150, 40, .45); }
+    .film__strip small svg { height: .8em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+    .film__strip.is-black { background: #040404; box-shadow: 0 0 0 1px rgba(255, 214, 170, .1), 0 0 90px rgba(214, 142, 78, .13); }      /* чёрная плёнка, за ней мягкий тёплый свет */
+    .is-black i { background: linear-gradient(160deg, #211c19, #37302b); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6); }
+    .is-black small { color: #d9d24a; font-weight: 600; letter-spacing: .06em; text-shadow: none; }
+    .is-black small svg { width: 100%; height: .3em; position: absolute; left: 0; bottom: -.22em; fill: currentColor; stroke: none; }
+    .film__mark { position: absolute; overflow: visible; fill: none; stroke: #ff5a1f; stroke-linecap: round; stroke-linejoin: round; }
     .film__last { transform-origin: 0 0; object-fit: cover; visibility: hidden; will-change: transform; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
     .film__flash { position: absolute; inset: -10%; opacity: 0; pointer-events: none; background: radial-gradient(ellipse 60% 46% at 72% 52%, rgba(255, 176, 92, .85), rgba(255, 110, 40, .3) 45%, transparent); mix-blend-mode: screen; }
     .film__line { position: absolute; left: 0; right: 0; top: 50%; padding: 0 20px; text-align: center; font-size: clamp(27px, 6.2vw, 84px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; color: #fff; will-change: transform, opacity; }
@@ -1426,18 +1432,43 @@
       /* порядок фото на плёнке; 0 – кадр со столом, на нём плёнка останавливается. На телефоне сразу после 0 нужен тёмный кадр, светлый мелькает при раскрытии */
       const order = tall ? [3, 4, 6, 9, 2, 10, 0, 12, 8] : [1, 4, 3, 5, 7, 8, 9, 6, 2, 10, 0, 12, 11, 1], stop = order.indexOf(0);
       const wideShots = [0, 5], focusY = { 2: 92, 4: 30, 7: 70, 10: 88, 12: 100 };          // горизонтальные кадры; какую часть фото показывать, если оно обрезано (0 – верх, 100 – низ)
-      const cross = Math.round(tall ? W * .72 : Math.min(H * .46, W * .3));                  // размер кадра поперёк плёнки
-      const edge = Math.round(tall ? W * .085 : cross * .125), gap = Math.round(tall ? W * .035 : cross * .04);
+      const black = true; strip.classList.toggle("is-black", black);                               // true: чёрная плёнка, false: коричневая
+      const cross = Math.round(tall ? W * .67 : Math.min(H * .42, W * .28));                 // размер кадра поперёк плёнки, от него считается всё остальное
+      const edge = Math.round(cross * .214), gap = Math.round(cross * .075), round = black ? 1 : cross * .012;
       const size = n => Math.round(tall ? (n ? cross * 1.25 : cross * 9 / 16) : (n === 0 ? cross * 16 / 9 : wideShots.includes(n) ? cross * 1.5 : cross * 2 / 3));
       const at = []; let long = gap;
       order.forEach((n, i) => { at[i] = long; long += size(n) + gap; });
       const wide = cross + edge * 2, fw = tall ? cross : size(0), fh = tall ? size(0) : cross;
       const put = (el, x, y, w, h) => { Object.assign(el.style, tall ? { left: y + "px", top: x + "px", width: h + "px", height: w + "px" } : { left: x + "px", top: y + "px", width: w + "px", height: h + "px" }); strip.append(el); };
       Object.assign(strip.style, tall ? { width: wide + "px", height: long + "px" } : { width: long + "px", height: wide + "px" });
-      const pics = order.map((n, i) => { const im = new Image(); im.alt = ""; im.src = n ? `foto${n}.webp` : "poster.jpg?v=3"; im.style.objectPosition = `50% ${focusY[n] ?? 50}%`; put(im, at[i], edge, size(n), cross); return im; });
-      const hole = edge * .46, every = tall ? W * .115 : cross * .22;
-      for (let x = every / 2 - hole * .35; x < long - hole; x += every) for (const y of [edge * .27, wide - edge * .27 - hole]) put(document.createElement("i"), x, y, hole * .7, hole);
-      if (!tall && cross > 260) order.forEach((n, i) => { const t = document.createElement("small"); t.textContent = `IZOTOVVO   ${i + 1}`; t.style.cssText = `left:${(Math.round(at[i] / every) + .75) * every}px;top:${wide - edge * .27 - hole - 1}px;line-height:${hole + 2}px;background:#15110e;padding:0 6px`; strip.append(t); });
+      const pics = order.map((n, i) => { const im = new Image(); im.alt = ""; im.src = n ? `foto${n}.webp` : "poster.jpg?v=3"; im.style.objectPosition = `50% ${focusY[n] ?? 50}%`; im.style.borderRadius = round + "px"; put(im, at[i], edge, size(n), cross); return im; });
+      const add = (tag, x, y, w, h) => { const el = document.createElement(tag); put(el, x, y, w, h); return el; };
+      const margin = cross * .078, holeLong = cross * .087, holeWide = cross * .121;               // поле с номерами, дырочка вдоль и поперёк плёнки
+      for (let x = cross * .05; x < long - holeLong; x += cross * .196) for (const y of [margin, wide - margin - holeWide]) add("i", x, y, holeLong, holeWide).style.borderRadius = cross * .023 + "px";
+      const print = (x, far, html, k) => {                                                          // номера кадров жёлтым, как на настоящей плёнке
+        const el = document.createElement("small"), f = cross * k; el.innerHTML = html;
+        el.style.cssText = `font-size:${f}px;` + (tall ? `top:${x}px;${far ? "right" : "left"}:${(margin - f) / 2}px;writing-mode:vertical-rl;${black ? "" : "transform:rotate(180deg)"}` : `left:${x}px;${far ? "bottom" : "top"}:${(margin - f) / 2}px`);
+        strip.append(el);
+      };
+      const arrow = tall ? '<svg viewBox="0 0 10 36" style="width:.8em;height:2.6em"><path d="M1 1 5 35 9 1Z"/></svg>' : '<svg viewBox="0 0 36 10"><path d="M1 1 35 5 1 9Z"/></svg>';
+      const line = tall ? '<svg viewBox="0 0 6 30" preserveAspectRatio="none" style="width:.34em;height:100%;top:0;bottom:auto;left:-.3em"><path d="M2.5 0h1v24H6L3 30 0 24h2.5z"/></svg>' : '<svg viewBox="0 0 30 6" preserveAspectRatio="none"><path d="M0 2.5v1h24V6l6-3-6-3v2.5z"/></svg>';
+      if (black) order.forEach((n, i) => {                                                          // номера с двух сторон, «7A» со стрелкой и «IZOTOVVO FILM»
+        const half = at[i] + size(n) * .4, name = i % 2 ? "IZOTOVVO" : "IZOTOVVO FILM";
+        print(half, 0, i + 1, .05); print(half, 1, i + 1, .05); print(half + cross * .13, tall ? 1 : 0, name, .042); print(at[i] + size(n) - cross * .06, tall ? 0 : 1, `${i + 1}A${line}`, .038);
+      });
+      else order.forEach((n, i) => { const half = at[i] + size(n) / 2, tail = at[i] + size(n) - cross * .1; print(half, 0, i + 1, .052); print(half, 1, i + 1, .062); print(tail, 1, `${arrow}${i + 1}A`, .046); });
+      if (!black) {
+      const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = cv.height = 180;                 // зерно плёнки
+      const dots = c.createImageData(180, 180); for (let k = 0; k < dots.data.length; k += 4) { const v = Math.random() > .5 ? 255 : 0; dots.data[k] = v; dots.data[k + 1] = v * .92; dots.data[k + 2] = v * .85; dots.data[k + 3] = Math.random() * 20; }
+      c.putImageData(dots, 0, 0); strip.style.backgroundImage = `url(${cv.toDataURL()})`; strip.style.backgroundSize = "120px";
+      }
+      const marker = false; let mark = null;                                                        // true: оранжевый маркер обводит последний кадр
+      if (marker) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), pad = cross * .045, [mw, mh] = tall ? [cross + pad * 2, size(0) + pad * 2] : [size(0) + pad * 2, cross + pad * 2];
+        const hand = [[9, 4], [30, .5, 68, 1.5, 96, 3], [99.5, 20, 98.8, 70, 97, 96.5], [70, 99.6, 28, 98.6, 3.2, 97], [.8, 72, 1.4, 28, 3, 1.2], [14, -1.6, 30, -1, 41, .6]];     // линия от руки, в процентах от кадра
+        svg.innerHTML = `<path pathLength="1" stroke-width="${Math.max(3.5, cross * .012)}" d="${hand.map((q, i) => (i ? "C" : "M") + q.map((v, k) => (v / 100 * (k % 2 ? mh : mw)).toFixed(1)).join(" ")).join(" ")}"/>`;
+        svg.classList.add("film__mark"); put(svg, at[stop] - pad, edge - pad, size(0) + pad * 2, cross + pad * 2); mark = svg.firstChild; mark.style.strokeDasharray = 1;
+      }
 
       /* куда раскрывается последний кадр: ровно туда, где этот же стол стоит в видео первого экрана */
       const v = hero.getBoundingClientRect(), upright = /mobile/.test(hero.src);
@@ -1478,12 +1509,17 @@
       move(gate, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: T.run });
       move(strip, [{ transform: from }, { transform: `translate(${endX}px, ${endY}px)` }], { duration: T.zoom - T.run - 60, delay: T.run, easing: "cubic-bezier(.2, .66, .28, 1)" });
 
+      if (mark) {
+        move(mark, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, delay: T.zoom - 640, easing: "cubic-bezier(.5, 0, .3, 1)" });
+        anims.push(mark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: T.zoom + 330, fill: "forwards" }));
+      }
+
       /* кадр со столом раскрывается на весь экран, плёнка уезжает вместе с ним */
       const s = tw / fw, fx = cx - fw / 2, fy = cy - fh / 2;
       const px = tall ? edge : main, py = tall ? main : edge;
       const zoom = { duration: T.ZOOM, delay: T.zoom, easing: glide };
       move(last, [{ visibility: "hidden" }, { visibility: "visible" }], { duration: 1, delay: T.zoom - 1 });
-      move(last, [{ transform: `translate(${fx - goal.x}px, ${fy - goal.y}px) scale(${1 / s})`, borderRadius: 5 * s + "px" }, { transform: "none", borderRadius: "0px" }], zoom);
+      move(last, [{ transform: `translate(${fx - goal.x}px, ${fy - goal.y}px) scale(${1 / s})`, borderRadius: round * s + "px" }, { transform: "none", borderRadius: "0px" }], zoom);
       anims.push(strip.animate([{ transform: `translate(${endX}px, ${endY}px)` }, { transform: `translate(${goal.x - px * s}px, ${goal.y - py * s}px) scale(${s})` }], { ...zoom, fill: "forwards" }));
       anims.push(gate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, delay: T.zoom + T.ZOOM * .55, fill: "forwards" }));
       move(box.querySelector(".film__flash"), [{ opacity: 0 }, { opacity: .42, offset: .45 }, { opacity: 0 }], { duration: 900, delay: T.zoom + 120, easing: "ease-in-out" });
