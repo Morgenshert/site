@@ -686,11 +686,7 @@
       width: 100%;
       max-width: 620px;
       isolation: isolate;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1);
     }
-    .follow__card.seen { opacity: 1; transform: none; }
     /* Мягкое ровное свечение вокруг плашки: цвет берётся из видео (средний цвет кадра) и плавно меняется */
     .follow__card::before {
       content: "";
@@ -1197,17 +1193,15 @@
       });
     });
 
-    /* Запускаем счётчик и карточку, когда они попадают на экран */
+    /* Запускаем счётчик, когда он попадает на экран */
     const seen = new IntersectionObserver(entries => {
       entries.forEach(e => {
         if (!e.isIntersecting) return;
-        if (e.target === statsEl) setTimeout(runStats, 600);
-        else e.target.classList.add("seen");
+        setTimeout(runStats, 600);
         seen.unobserve(e.target);
       });
     }, { threshold: .3 });
     seen.observe(statsEl);
-    seen.observe(document.getElementById("followCard"));
 
     /* Свечение плашки Telegram: раз в полсекунды берём средний цвет кадра и плавно подмешиваем */
     (function () {
