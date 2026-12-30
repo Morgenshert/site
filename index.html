@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Антон Изотов</title>
-  <meta name="description" content="Антон Изотов — предприниматель и креатор, сооснователь MotionPulse. От идеи до международного бренда.">
+  <meta name="description" content="Антон Изотов — предприниматель и креатор, сооснователь MotionPulse. Строю цифровые бренды на весь мир.">
   <!-- Превью, когда ссылку кидают в Telegram и соцсети -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://antonizotov.com/">
   <meta property="og:title" content="Антон Изотов">
-  <meta property="og:description" content="От идеи до международного бренда. Сооснователь MotionPulse.">
+  <meta property="og:description" content="Строю цифровые бренды на весь мир. Сооснователь MotionPulse.">
   <meta property="og:image" content="https://antonizotov.com/poster.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png">
@@ -332,7 +332,7 @@
     }
     .hero h1 {
       background-image: linear-gradient(#fff 60%, #e4e2dd 100%);   /* светлее, чтобы читалось на видео */
-      font-weight: 500;
+      font-weight: 600;
       font-size: clamp(38px, 5.2vw, 76px);
       line-height: 1.03;
       letter-spacing: -0.035em;
@@ -939,7 +939,7 @@
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
       <video class="logo" src="logo.mp4" autoplay muted loop playsinline aria-label="IZOTOVVO"></video>
-      <h1><span>От идеи</span> <span>до&nbsp;международного</span> <span>бренда</span></h1>
+      <h1><span>Строю</span> <span>цифровые бренды</span> <span>на&nbsp;весь мир.</span></h1>
 
       <nav class="socials" aria-label="Соцсети">
         <a class="glass" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener" aria-label="Telegram">
@@ -950,7 +950,7 @@
           <svg class="yt" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.500" fill="#ff0033"/><path class="tri" fill="#fff" d="m10 8.500 6 3.500-6 3.500z"/></svg>@izotov_a</a>
       </nav>
 
-      <p class="bio">В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без денег. Теперь строю бренды и показываю весь путь.</p>
+      <p class="bio">В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без&nbsp;денег. Теперь мои цифровые продукты покупают в&nbsp;<span id="bioCountries">111</span>&nbsp;странах, и&nbsp;я&nbsp;показываю весь&nbsp;путь.</p>
 
       <!-- Проекты: кнопка MotionPulse и окошко с секретным проектом -->
       <div class="building">
@@ -1201,6 +1201,7 @@
       .then(r => r.ok ? r.json() : statsFallback)
       .catch(() => statsFallback);
 
+    statsLoaded.then(d => { if (d.countries) document.getElementById("bioCountries").textContent = d.countries; });   // число стран в описании
     const statsEl = document.getElementById("stats");
     const runStats = () => statsLoaded.then(data => {
       statsEl.querySelectorAll("[data-key]").forEach(el => {
