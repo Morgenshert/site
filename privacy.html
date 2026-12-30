@@ -8,10 +8,9 @@
   <meta name="theme-color" content="#060605">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
   <style>
+    @font-face { font-family: "Inter"; font-weight: 400 800; font-display: swap; src: url(inter-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: "Inter"; font-weight: 400 800; font-display: swap; src: url(inter-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
@@ -40,9 +39,23 @@
     h2 { margin: 36px 0 8px; font-size: 21px; font-weight: 500; letter-spacing: -0.015em; color: #f5f5f4; }
     p + p { margin-top: 12px; }
   </style>
+  <style>html[lang="en"] .ru, html[lang="ru"] .en { display: none; }</style>
+  <script>
+    /* Язык: из ссылки, иначе прошлый выбор, иначе язык устройства. Правила те же, что на главной */
+    (function () {
+      const cis = ["ru", "uk", "be", "kk", "ky", "uz", "tg", "hy", "az", "tk"], ok = l => l === "ru" || l === "en";
+      const asked = new URLSearchParams(location.search).get("lang");
+      let saved = null;
+      try { saved = localStorage.getItem("lang"); } catch (e) {}
+      const langs = navigator.languages && navigator.languages.length ? navigator.languages : ["ru"];
+      const lang = ok(asked) ? asked : ok(saved) ? saved : langs.some(l => cis.includes(l.toLowerCase().split("-")[0])) ? "ru" : "en";
+      document.documentElement.lang = lang;
+      if (lang === "en") document.title = "Privacy policy – Anton Izotov";
+    })();
+  </script>
 </head>
 <body>
-  <main>
+  <main class="ru">
     <a class="back" href="./">← На главную</a>
     <h1>Политика конфиденциальности</h1>
     <p class="date">Обновлено 30 декабря 2026</p>
@@ -51,11 +64,8 @@
 
     <h2>Когда ты заходишь на сайт</h2>
     <p>На сайте нет регистрации и форм, поэтому имя, почту и телефон я не спрашиваю. Рекламных трекеров тоже нет, а сам сайт не сохраняет cookie. Если ты сам переключишь язык кнопкой RU / EN, сайт запомнит этот выбор в твоём браузере. Мне он не передаётся.</p>
-    <p>При этом страница загружается с чужих серверов, и они, как любые серверы, видят технические данные: IP-адрес, тип браузера и время захода. Это:</p>
-    <p>GitHub – здесь хранится сайт. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Политика GitHub</a>.<br>
-    Google Fonts – отсюда загружается шрифт. <a href="https://policies.google.com/privacy?hl=ru" target="_blank" rel="noopener">Политика Google</a>.<br>
-    Shopify – отсюда загружается логотип MotionPulse. <a href="https://www.shopify.com/legal/privacy" target="_blank" rel="noopener">Политика Shopify</a>.</p>
-    <p>Данные с этих серверов я не получаю и не могу по ним понять, кто ты.</p>
+    <p>При этом сам сайт хранится на серверах GitHub, и они, как любые серверы, видят технические данные: IP-адрес, тип браузера и время захода. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Политика GitHub</a>.</p>
+    <p>Эти данные я не получаю и не могу по ним понять, кто ты.</p>
 
     <h2>Счётчик посещений</h2>
     <p>Чтобы понимать, сколько людей заходит на сайт, я использую счётчик GoatCounter. Он показывает мне число посещений, с какого сайта пришли, примерное местоположение, браузер, систему и размер экрана, а ещё на какие ссылки нажимают: Telegram, Instagram или MotionPulse.</p>
@@ -75,6 +85,37 @@
 
     <h2>Если что-то изменится</h2>
     <p>Новая версия появится на этой странице с новой датой. Если на сайте будет подписка по почте, я сначала напишу об этом здесь.</p>
+  </main>
+  <main class="en" lang="en">
+    <a class="back" href="./">← Back to the site</a>
+    <h1>Privacy policy</h1>
+    <p class="date">Updated December 30, 2026</p>
+
+    <p>antonizotov.com is my personal website. My name is Anton Izotov, and I am responsible for it. This page explains what data appears when you visit and what happens to it. In short: I only see overall statistics and don’t know who exactly visited.</p>
+
+    <h2>When you visit the site</h2>
+    <p>There is no sign-up and there are no forms, so I don’t ask for your name, email or phone number. There are no advertising trackers, and the site itself doesn’t set cookies. If you switch the language with the RU / EN button, the site remembers your choice in your browser. It is not sent to me.</p>
+    <p>The site is hosted on GitHub. Like any servers, GitHub’s servers see technical data: your IP address, browser type and the time of your visit. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub policy</a>.</p>
+    <p>I don’t receive this data and can’t use it to tell who you are.</p>
+
+    <h2>Visit counter</h2>
+    <p>To understand how many people visit the site, I use a counter called GoatCounter. It shows me the number of visits, which site people came from, approximate location, browser, system and screen size, and which links they click: Telegram, Instagram or MotionPulse.</p>
+    <p>The counter stores nothing in your browser. According to its policy, it doesn’t record your IP address: it keeps a scrambled tag in memory for a few hours so that one person isn’t counted twice. <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter policy</a>.</p>
+
+    <h2>Store numbers</h2>
+    <p>The orders and countries on the home page are overall numbers of the MotionPulse store. There are no names, addresses or other customer data on this site.</p>
+
+    <h2>Links to other sites</h2>
+    <p>From here you can go to Telegram, Instagram and the MotionPulse store. The store link carries a note that you came from this site; it contains no data about you. The Telegram link is also made just for this site: if you join through it, Telegram shows me that you came from here. Those platforms have their own rules. If you follow me or buy something there, your data is handled under their policies.</p>
+
+    <h2>If you write to me</h2>
+    <p>I will see your profile name and your message. I use them only to reply and don’t sell or share them. If you ask me to delete our chat, I will.</p>
+
+    <h2>Questions</h2>
+    <p>Message me on Instagram: <a href="https://www.instagram.com/izotovvo/" target="_blank" rel="noopener">@izotovvo</a>.</p>
+
+    <h2>If something changes</h2>
+    <p>A new version will appear on this page with a new date. If the site gets an email newsletter, I will describe it here first.</p>
   </main>
 </body>
 </html>
