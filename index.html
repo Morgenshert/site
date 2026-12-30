@@ -339,8 +339,8 @@
       padding-bottom: .12em;         /* чтобы не обрезались хвосты букв */
       text-wrap: balance;
     }
-    .hero h1 span { display: block; }   /* три строки ромбом: короткая, длинная, короткая */
-    @media (max-width: 600px) { .hero h1 { font-size: min(9.2vw, 44px); line-height: 1.1; } }
+    .hero h1 span { display: block; white-space: nowrap; }   /* две строки на любом экране */
+    @media (max-width: 600px) { .hero h1 { font-size: 7.3vw; line-height: 1.1; } }
     /* Мазок маркером под заголовком: отдельная полоса, проявляется слева направо */
     .stroke {
       display: block;
@@ -515,6 +515,7 @@
       .building .mp { width: 26px; height: 26px; }
       .secret { right: 0; left: 0; margin: 0 auto; width: min(330px, 100%); }
     }
+    @media (min-width: 601px) and (max-width: 700px) { .secret { right: -80px; } }   /* чтобы окошко не выступало за край */
     @media (prefers-reduced-motion: reduce) { .secret, .glass { transition: none; } }
 
     .scroll-hint {
@@ -820,8 +821,13 @@
       -webkit-user-select: none;
     }
 
+    /* Описание: на широком экране каждая мысль на своей строке */
+    .bio i { font-style: normal; }
+    @media (min-width: 601px) { .hero .bio { max-width: none; } .bio span { display: block; } }
+
     /* Где я сейчас и сколько там времени */
-    .now { position: absolute; top: 22px; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); font-variant-numeric: tabular-nums; }
+    .now { position: absolute; z-index: 1; top: 22px; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .now b { font-weight: 500; color: #fff; }
 
     @media (max-width: 480px) { .copyright__dot { display: block; height: 0; overflow: hidden; } }
     .copyright a { display: inline-block; padding: 10px 0; transition: color .2s; }
@@ -935,11 +941,11 @@
         v.src = vertical ? "video-mobile.mp4?v=4" : "video.mp4?v=3";
       })();
     </script>
-    <p class="now"><span class="live-dot"></span><span id="now"></span></p>
+    <p class="now"><span>Привет! Сейчас я <b id="nowCity">в&nbsp;Москве</b>, <b id="nowTime"></b></span></p>
     <div class="hero__inner">
       <!-- Логотип: светящийся IZOTOVVO, ролик logo.mp4 -->
       <video class="logo" src="logo.mp4" autoplay muted loop playsinline aria-label="IZOTOVVO"></video>
-      <h1><span>Строю</span> <span>цифровые бренды</span> <span>на&nbsp;весь мир.</span></h1>
+      <h1><span>Строю цифровые бренды</span> <span>на&nbsp;весь мир.</span></h1>
 
       <nav class="socials" aria-label="Соцсети">
         <a class="glass" href="https://t.me/+-5v6RlmfR_c4ODcy" target="_blank" rel="noopener" aria-label="Telegram">
@@ -950,7 +956,7 @@
           <svg class="yt" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4.500" fill="#ff0033"/><path class="tri" fill="#fff" d="m10 8.500 6 3.500-6 3.500z"/></svg>@izotov_a</a>
       </nav>
 
-      <p class="bio">В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без&nbsp;денег. Теперь мои цифровые продукты покупают в&nbsp;<span id="bioCountries">111</span>&nbsp;странах, и&nbsp;я&nbsp;показываю весь&nbsp;путь.</p>
+      <p class="bio"><span>В&nbsp;17 бросил школу и&nbsp;уехал в&nbsp;Москву без&nbsp;денег.</span> <span>Сейчас мои продукты покупают в&nbsp;<i id="bioCountries">111</i>&nbsp;странах.</span> <span>Снимаю свою жизнь как&nbsp;кино, продолжаю учиться и&nbsp;показываю весь&nbsp;путь.</span></p>
 
       <!-- Проекты: кнопка MotionPulse и окошко с секретным проектом -->
       <div class="building">
@@ -1038,10 +1044,10 @@
     // Где я сейчас: строка сверху страницы. При переезде поменять город и часовой пояс (например "в Токио", "Asia/Tokyo").
     const nowPlace = { city: "в Москве", zone: "Europe/Moscow" };
     (function () {
-      const el = document.getElementById("now");
+      const time = document.getElementById("nowTime");
+      document.getElementById("nowCity").textContent = nowPlace.city.replace(" ", "\u00a0");
       const tick = () => {
-        const t = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: nowPlace.zone });
-        el.textContent = `Привет! Сейчас я ${nowPlace.city}, здесь ${t}`;
+        time.textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: nowPlace.zone });
         setTimeout(tick, 60000 - Date.now() % 60000 + 50);
       };
       tick();
